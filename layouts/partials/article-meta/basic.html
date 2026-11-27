@@ -1,4 +1,5 @@
 {{/* Meta line. Context: page, or dict "context" page "scope" "list|single".
+     The author is left out on the homepage unless homepage.showAuthor = true.
      [By author] · date · updated · words · reading time · edit · zen · draft */}}
 {{- $p := . }}{{ $scope := "" }}
 {{- if reflect.IsMap . }}{{ $p = .context }}{{ $scope = .scope }}{{ end }}
@@ -6,7 +7,7 @@
 {{- $P := dict "page" $p }}
 {{- $items := slice }}
 {{- $author := site.Language.Params.author | default site.Params.author }}
-{{- if and (not $single) $author.name (partial "functions/param.html" (merge $P (dict "key" "showAuthor" "default" true))) }}
+{{- if and (not $single) $author.name (not (and page.IsHome (ne site.Params.homepage.showAuthor true))) (partial "functions/param.html" (merge $P (dict "key" "showAuthor" "default" true))) }}
   {{- $items = $items | append (printf `<span><i class="not-italic">%s</i> <span class="text-head">%s</span></span>` (i18n "foliogrid.by") $author.name) }}
 {{- end }}
 {{- $showDate := partial "functions/param.html" (merge $P (dict "key" "showDate" "default" true)) }}
