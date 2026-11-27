@@ -2,5 +2,5 @@
 {{- $links := . }}
 {{- if not (reflect.IsSlice .) }}{{ $links = (site.Language.Params.author | default site.Params.author).links }}{{ end }}
 {{- range $links }}{{ range $name, $url := . }}
-<a href="{{ $url }}" {{ if strings.Contains $url "://" }}target="_blank" rel="me noopener noreferrer"{{ end }} class="hover:text-accent" aria-label="{{ $name }}" title="{{ $name }}">{{ partial "icon.html" $name }}</a>
+<a href="{{ partial "functions/url.html" $url }}" {{ if strings.Contains $url "://" }}target="_blank" rel="me noopener noreferrer"{{ end }} class="hover:text-accent" aria-label="{{ $name }}" title="{{ $name }}">{{ partial "icon.html" $name }}</a>
 {{- end }}{{ end }}

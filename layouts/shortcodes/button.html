@@ -3,6 +3,6 @@
 {{- $href := .Get "href" }}{{ with .Get "pageRef" }}{{ $href = relref $.Page . }}{{ end -}}
 {{- $rel := .Get "rel" | default (cond (eq (.Get "target") "_blank") "noopener" "") -}}
 <a role="button" class="not-prose inline-flex items-center justify-center gap-2 px-6 py-3 bg-btn text-white! no-underline! font-heading font-semibold uppercase text-sm leading-none hover:opacity-80 [&_.icon]:align-middle"
-  {{- with $href }} href="{{ . }}"{{ end }}{{ with .Get "target" }} target="{{ . }}"{{ end }}{{ with $rel }} rel="{{ . }}"{{ end }}>
+  {{- with $href }} href="{{ partial "functions/url.html" . }}"{{ end }}{{ with .Get "target" }} target="{{ . }}"{{ end }}{{ with $rel }} rel="{{ . }}"{{ end }}>
   {{- with .Get "icon" }}{{ partial "icon.html" . }}{{ end }}{{ .Inner | strings.TrimSpace }}</a>
 {{- /* trim */ -}}

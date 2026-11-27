@@ -51,7 +51,7 @@
 {{- $img := "" }}
 {{- with .Params.images }}{{ $img = index . 0 }}{{ end }}
 {{- if not $img }}{{ $img = partial "functions/image-url.html" (dict "page" . "frontMatter" (not .IsHome) "globs" (cond .IsHome slice (slice "*feature*" "*cover*" "*thumbnail*")) "fallback" site.Params.defaultSocialImage "format" "jpg") }}{{ end }}
-{{- with $img }}{{ $img = . | absURL }}{{ end }}
+{{- with $img }}{{ $img = . | strings.TrimPrefix "/" | absURL }}{{ end }}
 {{- $ogTitle := cond .IsHome site.Title (.Params.seoTitle | default .Title | plainify) }}
 {{- $isArticle := and .IsPage (not .IsHome) }}
 <meta property="og:site_name" content="{{ site.Title }}">
@@ -111,7 +111,7 @@
 {{- else }}
   {{- range slice (slice "apple-touch-icon.png" `rel="apple-touch-icon" sizes="180x180"`) (slice "favicon-32x32.png" `rel="icon" type="image/png" sizes="32x32"`) (slice "favicon-16x16.png" `rel="icon" type="image/png" sizes="16x16"`) (slice "favicon.ico" `rel="icon" sizes="any"`) (slice "site.webmanifest" `rel="manifest"`) }}
     {{- if fileExists (path.Join "static" (index . 0)) }}
-<link {{ index . 1 | safeHTMLAttr }} href="{{ index . 0 | relURL }}">
+<link {{ index . 1 | safeHTMLAttr }} href="{{ index . 0 | strings.TrimPrefix "/" | relURL }}">
     {{- end }}
   {{- end }}
 {{- end }}

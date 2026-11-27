@@ -1,0 +1,5 @@
+{{/* Link target from config or content. A site-root path ("/about/") gets the baseURL path, so the site
+     also works under a subpath (e.g. GitHub Pages); full URLs, "//host", "#x" and relative paths pass through. */}}
+{{- $u := . }}
+{{- if and (strings.HasPrefix . "/") (not (strings.HasPrefix . "//")) }}{{ $u = strings.TrimPrefix "/" . | relLangURL }}{{ end }}
+{{- return $u }}

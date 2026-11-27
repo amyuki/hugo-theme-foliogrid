@@ -1,6 +1,6 @@
 {{- with .Get "src" }}{{ with $.Page.Resources.GetMatch (printf "*%s*" .) }}
 <figure{{ with $.Get "class" }} class="{{ . }}"{{ end }}>
-  {{- with $.Get "href" }}<a href="{{ . }}">{{ end -}}
+  {{- with $.Get "href" }}<a href="{{ partial "functions/url.html" . }}">{{ end -}}
   <img src="{{ .RelPermalink }}" alt="{{ with $.Get "alt" }}{{ . }}{{ else }}{{ $.Get "caption" | markdownify | plainify }}{{ end }}" width="100%" height="auto"
     style="{{ printf "max-width:%dpx; max-height:%dpx" (div .Width 2) (div .Height 2) | safeCSS }}">
   {{- if $.Get "href" }}</a>{{ end }}

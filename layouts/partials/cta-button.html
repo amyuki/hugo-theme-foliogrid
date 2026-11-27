@@ -1,6 +1,6 @@
 {{/* Call-to-action button (landing heroButtons). dict: url, label, style ("primary" default | "secondary"), github */}}
 {{- $primary := ne .style "secondary" }}
-<a href="{{ .url | relLangURL }}"{{ if strings.HasPrefix .url "http" }} target="_blank" rel="noopener"{{ end }}
+<a href="{{ .url | strings.TrimPrefix "/" | relLangURL }}"{{ if strings.HasPrefix .url "http" }} target="_blank" rel="noopener"{{ end }}
    class="inline-flex items-center gap-2 px-7 py-3 font-heading font-semibold uppercase text-sm {{ if $primary }}bg-btn text-white hover:opacity-80{{ else }}border-2 border-head text-head hover:bg-head hover:text-bg{{ end }}">
   {{- if .github }}{{ partial "icon.html" "github" }}{{ end }}{{ .label }}
 </a>

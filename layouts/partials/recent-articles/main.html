@@ -17,7 +17,7 @@
   {{- end }}
   {{- if $h.showMoreLink }}
   <div class="mt-12 text-center">
-    <a href="{{ $h.showMoreLinkDest | default "/posts/" | relLangURL }}" class="inline-block px-8 py-3 bg-btn text-white font-heading font-semibold uppercase text-sm hover:opacity-80">{{ i18n "recent.show_more" | markdownify }}</a>
+    <a href="{{ $h.showMoreLinkDest | default "/posts/" | strings.TrimPrefix "/" | relLangURL }}" class="inline-block px-8 py-3 bg-btn text-white font-heading font-semibold uppercase text-sm hover:opacity-80">{{ i18n "recent.show_more" | markdownify }}</a>
   </div>
   {{- end }}
 </section>

@@ -2,6 +2,6 @@
 {{- $style := .header | default "modern aligned" }}
 {{- if and .title (ne $style "none") }}
 <h2 class="fg-title {{ replace $style "minimal" "" }}">
-  {{- with .url }}<a class="t" href="{{ . | relLangURL }}">{{ $.title }}</a>{{ else }}<span class="t">{{ .title }}</span>{{ end -}}
+  {{- with .url }}<a class="t" href="{{ . | strings.TrimPrefix "/" | relLangURL }}">{{ $.title }}</a>{{ else }}<span class="t">{{ .title }}</span>{{ end -}}
 </h2>
 {{- end }}

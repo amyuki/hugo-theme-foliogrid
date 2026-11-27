@@ -5,7 +5,7 @@
 {{- $res := "" }}
 {{- if not $u.IsAbs }}{{ $res = or (.Page.Resources.GetMatch $u.String) (resources.Get $u.String) }}{{ end }}
 <figure{{ with .Get "figureClass" }} class="{{ . }}"{{ end }}>
-  {{- with .Get "href" }}<a href="{{ . }}" target="{{ $.Get "target" | default "_blank" }}" class="inline-block">{{ end }}
+  {{- with .Get "href" }}<a href="{{ partial "functions/url.html" . }}" target="{{ $.Get "target" | default "_blank" }}" class="inline-block">{{ end }}
   {{- with $res }}
     {{- if or site.Params.disableImageOptimization (eq .MediaType.SubType "svg") (lt .Width 800) }}
     <img src="{{ .RelPermalink }}" alt="{{ $.Get "alt" }}"{{ with $cls }} class="{{ . }}"{{ end }} loading="lazy" decoding="async">

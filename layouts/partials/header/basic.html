@@ -8,8 +8,8 @@
   </button>
   <a href="{{ site.Home.RelPermalink }}" rel="home" class="lg:absolute lg:left-12 flex items-center gap-3 font-heading font-bold text-xl text-head whitespace-nowrap">
     {{- with site.Params.logo }}
-      <img src="{{ . | relURL }}" alt="{{ site.Title }}" class="nozoom max-h-10 lg:max-h-14 {{ if site.Params.secondaryLogo }}dark:hidden{{ end }}">
-      {{- with site.Params.secondaryLogo }}<img src="{{ . | relURL }}" alt="{{ site.Title }}" class="nozoom max-h-10 lg:max-h-14 hidden dark:block">{{ end }}
+      <img src="{{ . | strings.TrimPrefix "/" | relURL }}" alt="{{ site.Title }}" class="nozoom max-h-10 lg:max-h-14 {{ if site.Params.secondaryLogo }}dark:hidden{{ end }}">
+      {{- with site.Params.secondaryLogo }}<img src="{{ . | strings.TrimPrefix "/" | relURL }}" alt="{{ site.Title }}" class="nozoom max-h-10 lg:max-h-14 hidden dark:block">{{ end }}
     {{- end }}
     {{- if not (and site.Params.logo site.Params.disableTextInHeader) }}<span>{{ site.Title }}</span>{{ end -}}
   </a>

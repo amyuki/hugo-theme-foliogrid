@@ -1,7 +1,7 @@
 {{- $a := site.Language.Params.author | default site.Params.author }}
 <section class="text-center">
   {{ partial "section-header.html" (dict "title" (.title | default $a.name) "header" "modern aligned") }}
-  {{- with $a.image }}<img src="{{ . | relURL }}" alt="{{ $a.name }}" class="w-full aspect-[4/3] object-cover mb-5" loading="lazy">{{ end }}
+  {{- with $a.image }}<img src="{{ . | strings.TrimPrefix "/" | relURL }}" alt="{{ $a.name }}" class="w-full aspect-[4/3] object-cover mb-5" loading="lazy">{{ end }}
   {{- with $a.headline }}<p class="font-heading font-semibold text-xs uppercase tracking-widest text-accent">{{ . }}</p>{{ end }}
   {{- with .description | default $a.bio }}<p class="mt-3 text-sm text-muted">{{ . | markdownify }}</p>{{ end }}
   <div class="mt-5 flex justify-center gap-4 text-head">{{ partial "author-links.html" . }}</div>

@@ -9,7 +9,7 @@
 {{- if .frontMatter }}{{ with partial "functions/feature-image.html" $p }}{{ $try = $try | append . }}{{ end }}{{ end }}
 {{- range $try }}
   {{- if strings.Contains . "://" }}{{ $url = . }}
-  {{- else }}{{ $res = or ($p.Resources.Get .) (resources.Get (strings.TrimPrefix "/" .)) }}{{ if not $res }}{{ $url = . | relURL }}{{ end }}{{ end }}
+  {{- else }}{{ $res = or ($p.Resources.Get .) (resources.Get (strings.TrimPrefix "/" .)) }}{{ if not $res }}{{ $url = . | strings.TrimPrefix "/" | relURL }}{{ end }}{{ end }}
 {{- end }}
 {{- if not (or $res $url) }}
   {{- $imgs := $p.Resources.ByType "image" }}
@@ -18,7 +18,7 @@
 {{- if not (or $res $url) }}
   {{- with .fallback }}
     {{- if strings.Contains . "://" }}{{ $url = . }}
-    {{- else }}{{ $res = resources.Get (strings.TrimPrefix "/" .) }}{{ if not $res }}{{ $url = . | relURL }}{{ end }}{{ end }}
+    {{- else }}{{ $res = resources.Get (strings.TrimPrefix "/" .) }}{{ if not $res }}{{ $url = . | strings.TrimPrefix "/" | relURL }}{{ end }}{{ end }}
   {{- end }}
 {{- end }}
 {{- with $res }}

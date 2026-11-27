@@ -1,7 +1,7 @@
 {{/* Square avatar URL from an image path/URL. dict: src, size */}}
 {{- $url := "" }}
 {{- with .src }}
-  {{- $url = . | relURL }}
+  {{- $url = . | strings.TrimPrefix "/" | relURL }}
   {{- if not (strings.Contains . "://") }}{{ with resources.Get (strings.TrimPrefix "/" .) }}
     {{- if ne .MediaType.SubType "svg" }}{{ $url = (.Fill (printf "%dx%d Center webp" $.size $.size)).RelPermalink }}{{ else }}{{ $url = .RelPermalink }}{{ end }}
   {{- end }}{{ end }}
