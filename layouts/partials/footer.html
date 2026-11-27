@@ -11,7 +11,7 @@
       <div class="flex flex-col gap-5">
         {{- range partial "functions/select-pages.html" . }}{{ $p := . }}
         <article class="flex gap-4 items-center">
-          {{- with partial "functions/card-image.html" . }}<a href="{{ $p.RelPermalink }}" class="fg-pic size-20 shrink-0"><img src="{{ . }}" alt="" loading="lazy"></a>{{ end }}
+          {{- with partial "functions/card-image.html" . }}<a href="{{ $p.RelPermalink }}" class="fg-pic size-20 shrink-0"><img src="{{ . }}" alt="{{ $p.Title }}" loading="lazy"></a>{{ end }}
           <div>
             <h3 class="fg-post-title text-sm"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
             <time class="fg-meta mt-1">{{ partial "functions/date.html" .Date }}</time>
@@ -55,5 +55,8 @@
   {{- if templates.Exists "partials/extend-footer.html" }}{{ partial "extend-footer.html" . }}{{ end }}
 </footer>
 {{- if ne $f.showScrollToTop false }}
-<a href="#" data-scroll-top class="fixed bottom-6 right-6 z-40 flex items-center justify-center size-11 bg-accent text-white font-heading text-lg shadow-lg opacity-0 translate-y-3 pointer-events-none transition duration-200 in-[.scrolled-far]:opacity-100 in-[.scrolled-far]:translate-y-0 in-[.scrolled-far]:pointer-events-auto hover:bg-head" aria-label="{{ i18n "nav.scroll_to_top_title" }}" title="{{ i18n "nav.scroll_to_top_title" }}">&uarr;</a>
+{{- /* Sit above the Buy Me a Coffee widget when it is on the right (its default) */}}
+{{- $bmc := site.Params.buymeacoffee }}
+{{- $lift := and $bmc.globalWidget $bmc.identifier (ne (lower ($bmc.globalWidgetPosition | default "right")) "left") }}
+<a href="#" data-scroll-top class="fixed {{ cond $lift "bottom-24" "bottom-6" }} right-6 z-40 flex items-center justify-center size-11 bg-accent text-white font-heading text-lg shadow-lg opacity-0 translate-y-3 pointer-events-none transition duration-200 in-[.scrolled-far]:opacity-100 in-[.scrolled-far]:translate-y-0 in-[.scrolled-far]:pointer-events-auto hover:bg-head" aria-label="{{ i18n "nav.scroll_to_top_title" }}" title="{{ i18n "nav.scroll_to_top_title" }}">&uarr;</a>
 {{- end }}

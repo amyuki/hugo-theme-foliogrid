@@ -1,0 +1,19 @@
+{{/* Redirect to the visitor's language (params.languageRedirect: enabled, browserRedirectHomeOnly (true),
+     storedLanguageRedirect (true), fallbackLanguage, storageKey). Multilingual sites only. */}}
+{{- $p := site.Params.languageRedirect | default dict }}
+{{- if and $p.enabled hugo.IsMultilingual }}
+  {{- $tr := slice }}
+  {{- range .AllTranslations }}{{ $tr = $tr | append (dict "lang" .Language.Lang "code" (.Language.Locale | default "") "url" .RelPermalink) }}{{ end }}
+  {{- $cfg := dict
+    "storageKey" ($p.storageKey | default "foliogrid_preferred_language")
+    "fallback" ($p.fallbackLanguage | default hugo.Sites.Default.Language.Lang)
+    "homeOnly" (ne $p.browserRedirectHomeOnly false)
+    "useStored" (ne $p.storedLanguageRedirect false)
+    "current" .Language.Lang
+    "isHome" .IsHome
+    "translations" $tr }}
+<script>window.FolioGridLanguageRedirect = {{ $cfg | jsonify | safeJS }};</script>
+  {{- with resources.Get "js/language-redirect.js" | minify | fingerprint (site.Params.fingerprintAlgorithm | default "sha512") }}
+<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+  {{- end }}
+{{- end }}

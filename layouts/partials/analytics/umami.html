@@ -1,0 +1,14 @@
+{{- $u := site.Params.umamiAnalytics }}
+{{- $src := cond (isset $u "domain") (printf "https://%s/%s" $u.domain ($u.scriptName | default "script.js")) "https://analytics.umami.is/script.js" }}
+<script data-id="umami-script" async src="{{ $src }}" data-website-id="{{ $u.websiteid }}"
+  {{- with $u.integrity }} integrity="{{ . }}" crossorigin="anonymous"{{ end }}
+  {{- with $u.dataDomains }} data-domains="{{ . }}"{{ end }}
+  data-do-not-track="{{ $u.doNotTrack | default false }}"></script>
+{{- if ne $u.enableTrackEvent false }}
+<script>
+  document.querySelector('script[data-id="umami-script"]').addEventListener("load", () => {
+    const m = (p) => document.head.querySelector(`meta[property="${p}"]`)?.content;
+    umami.track(m("og:type") + ":view", { title: m("og:title"), url: m("og:url") });
+  });
+</script>
+{{- end }}

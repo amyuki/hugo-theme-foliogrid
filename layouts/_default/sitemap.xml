@@ -1,0 +1,29 @@
+{{- /* Sitemap. Skips: sitemap.disable, kinds in params.sitemap.excludedKinds, pages with xml: false,
+     excludeFromSearch, or an absolute externalUrl. Translations are listed as xhtml:link alternates. */ -}}
+{{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+{{- $excluded := site.Params.sitemap.excludedKinds | default slice }}
+{{- range site.Pages }}
+  {{- $ext := .Params.externalUrl | default "" }}
+  {{- if and .Permalink (not .Sitemap.Disable) (not (in $excluded .Kind)) (ne .Params.xml false) (not .Params.excludeFromSearch) (not (strings.Contains $ext "://")) }}
+  {{- $link := .Permalink }}{{ with $ext }}{{ $link = printf "%s/%s" (strings.TrimSuffix "/" site.BaseURL) (strings.TrimPrefix "/" .) }}{{ end }}
+  <url>
+    <loc>{{ $link }}</loc>
+    {{- if not .Lastmod.IsZero }}
+    <lastmod>{{ .Lastmod.Format "2006-01-02T15:04:05-07:00" | safeHTML }}</lastmod>
+    {{- end }}
+    {{- with .Sitemap.ChangeFreq }}
+    <changefreq>{{ . }}</changefreq>
+    {{- end }}
+    {{- if ge .Sitemap.Priority 0.0 }}
+    <priority>{{ .Sitemap.Priority }}</priority>
+    {{- end }}
+    {{- if .IsTranslated }}
+      {{- range .AllTranslations }}
+    <xhtml:link rel="alternate" hreflang="{{ .Language.Locale | default .Language.Lang }}" href="{{ .Permalink }}"/>
+      {{- end }}
+    {{- end }}
+  </url>
+  {{- end }}
+{{- end }}
+</urlset>

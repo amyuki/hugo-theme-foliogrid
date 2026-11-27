@@ -7,5 +7,21 @@
   <main id="main-content">{{ block "main" . }}{{ end }}</main>
   {{ partial "footer.html" . }}
   {{ if site.Params.enableSearch }}{{ partial "search.html" . }}{{ end }}
+  {{- with site.Params.buymeacoffee }}{{ if and .globalWidget .identifier }}
+  <script data-name="BMC-Widget" data-cfasync="false" src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js" data-id="{{ .identifier }}"
+    data-description="Support me on Buy me a coffee!"{{ with .globalWidgetMessage }} data-message="{{ . }}"{{ end }}
+    data-color="{{ .globalWidgetColor | default "#FFDD00" }}"{{ with .globalWidgetPosition }} data-position="{{ . }}"{{ end }} data-x_margin="18" data-y_margin="18"></script>
+  {{- end }}{{ end }}
+  {{- with site.Params.kofi }}{{ if and .globalWidget .identifier }}
+  <script src="https://storage.ko-fi.com/cdn/scripts/overlay-widget.js"></script>
+  <script>
+    kofiWidgetOverlay.draw({{ .identifier }}, {
+      "type": "floating-chat",
+      "floating-chat.donateButton.text": {{ cond (isset . "globalwidgettext") .globalWidgetText (i18n "kofi.support_me") }},
+      "floating-chat.donateButton.background-color": {{ .globalWidgetBackgroundColor | default "#00B9FE" }},
+      "floating-chat.donateButton.text-color": {{ .globalWidgetTextColor | default "#FFFFFF" }},
+    });
+  </script>
+  {{- end }}{{ end }}
 </body>
 </html>

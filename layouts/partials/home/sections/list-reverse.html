@@ -3,7 +3,7 @@
   {{- range .pages }}
   {{- $p := . }}{{ $img := partial "functions/card-image.html" . }}
   <article class="group/row flex flex-col md:flex-row md:even:flex-row-reverse md:items-center">
-    {{- with $img }}<a href="{{ $p.RelPermalink }}" class="fg-pic md:w-1/2 aspect-video"><img src="{{ . }}" alt="" loading="lazy" decoding="async"></a>{{ end }}
+    {{- with $img }}<a href="{{ $p.RelPermalink }}" class="fg-pic md:w-1/2 aspect-video"><img src="{{ . }}" alt="{{ $p.Title }}" loading="lazy" decoding="async"></a>{{ end }}
     <div class="relative flex-1 pt-6 md:p-10 md:group-even/row:pl-0 md:group-odd/row:pr-0
                 md:before:absolute md:before:top-1/2 md:before:-mt-4 md:before:size-8 md:before:rotate-45 md:before:bg-bg
                 md:group-odd/row:before:-left-4 md:group-even/row:before:-right-4">

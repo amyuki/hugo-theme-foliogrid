@@ -1,13 +1,122 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{{- with .Params.lang | default (site.Language.Params.htmlCode | default site.Language.Locale) }}
+<meta http-equiv="content-language" content="{{ . }}">
+{{- end }}
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
+
+{{- /* Title: seoTitle overrides the page title */}}
+{{- $title := cond .IsHome site.Title (printf "%s · %s" (.Params.seoTitle | default .Title | plainify) site.Title) | emojify }}
+<title>{{ $title }}</title>
+<meta name="title" content="{{ $title }}">
+
+{{- /* Description: first non-empty of params.seo.metaDescriptionOrder (front-matter summary | description | site).
+     On pages, "site" means the auto summary first, then the site description. */}}
 {{- $siteDesc := site.Language.Params.description | default site.Params.description }}
-{{- $desc := cond .IsHome $siteDesc (.Description | default (.Summary | plainify | truncate 160) | default $siteDesc) }}
-<title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
-<meta name="description" content="{{ $desc }}">
+{{- if .IsPage }}{{ $siteDesc = .Summary | plainify | htmlUnescape | strings.TrimSpace | truncate 160 | default $siteDesc }}{{ end }}
+{{- $src := dict "summary" .Params.summary "description" .Description "site" $siteDesc }}
+{{- $desc := "" }}{{ range site.Params.seo.metaDescriptionOrder | default (slice "summary" "description" "site") }}{{ $desc = $desc | default (index $src (lower .)) }}{{ end }}
+{{- $desc = $desc | plainify | strings.TrimSpace }}
+{{- with $desc }}
+<meta name="description" content="{{ . }}">
+{{- end }}
+{{- with .Params.tags | default site.Params.keywords }}
+<meta name="keywords" content="{{ delimit . ", " }}">
+{{- end }}
+{{- with .Params.robots | default site.Params.robots }}
+<meta name="robots" content="{{ . }}">
+{{- end }}
 <link rel="canonical" href="{{ .Permalink }}">
-{{ with .OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" href="{{ .RelPermalink }}" title="{{ site.Title }}">{{ end }}
-<link rel="icon" href="{{ "favicon.ico" | relURL }}">
-{{/* Appearance before first paint (params: defaultAppearance, autoSwitchAppearance) */}}
+{{- if .IsTranslated }}{{ range .AllTranslations }}
+<link rel="alternate" hreflang="{{ .Language.Locale | default .Language.Lang }}" href="{{ .Permalink }}">
+{{- end }}{{ end }}
+{{- range .AlternativeOutputFormats }}
+<link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .RelPermalink }}" title="{{ site.Title }}">
+{{- end }}
+{{- with site.Home.OutputFormats.Get "LLMS" }}
+<link rel="describedby" href="{{ .RelPermalink }}">
+{{- end }}
+
+{{- /* Author */}}
+{{- $author := site.Language.Params.author | default site.Params.author }}
+{{- with $author.name }}
+<meta name="author" content="{{ . }}">
+{{- end }}
+{{- range $author.links }}{{ range $name, $url := . }}{{ if strings.Contains $url "://" }}
+<link href="{{ $url }}" rel="me">
+{{- end }}{{ end }}{{ end }}
+
+{{- /* Open Graph / Twitter. Image: images[0] → featureimage → bundle *feature*|*cover*|*thumbnail* → defaultSocialImage */}}
+{{- $img := "" }}
+{{- with .Params.images }}{{ $img = index . 0 }}{{ end }}
+{{- if not $img }}{{ $img = partial "functions/image-url.html" (dict "page" . "frontMatter" (not .IsHome) "globs" (cond .IsHome slice (slice "*feature*" "*cover*" "*thumbnail*")) "fallback" site.Params.defaultSocialImage "format" "jpg") }}{{ end }}
+{{- with $img }}{{ $img = . | absURL }}{{ end }}
+{{- $ogTitle := cond .IsHome site.Title (.Params.seoTitle | default .Title | plainify) }}
+{{- $isArticle := and .IsPage (not .IsHome) }}
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:title" content="{{ $ogTitle }}">
+{{- with $desc }}
+<meta property="og:description" content="{{ . }}">
+{{- end }}
+<meta property="og:type" content="{{ cond $isArticle "article" "website" }}">
+<meta property="og:url" content="{{ .Permalink }}">
+{{- /* og:locale wants ll_CC: "zh-tw" → "zh_TW" (script subtags such as zh-Hant are dropped) */}}
+{{- $lp := split (lower site.Language.Lang) "-" }}
+<meta property="og:locale" content="{{ index $lp 0 }}{{ range after 1 $lp }}{{ if eq (len .) 2 }}_{{ upper . }}{{ end }}{{ end }}">
+{{- with $img }}
+<meta property="og:image" content="{{ . }}">
+{{- end }}
+{{- if $isArticle }}
+  {{- with .PublishDate }}{{ if gt .Year 1 }}
+<meta property="article:published_time" content="{{ .Format "2006-01-02T15:04:05-07:00" }}">
+  {{- end }}{{ end }}
+  {{- with .Lastmod }}{{ if gt .Year 1 }}
+<meta property="article:modified_time" content="{{ .Format "2006-01-02T15:04:05-07:00" }}">
+  {{- end }}{{ end }}
+  {{- range first 6 (.Params.tags | default slice) }}
+<meta property="article:tag" content="{{ . }}">
+  {{- end }}
+{{- end }}
+<meta name="twitter:card" content="{{ cond (ne $img "") "summary_large_image" "summary" }}">
+<meta name="twitter:title" content="{{ $ogTitle }}">
+{{- with $desc }}
+<meta name="twitter:description" content="{{ . }}">
+{{- end }}
+{{- with $img }}
+<meta name="twitter:image" content="{{ . }}">
+{{- end }}
+{{- with site.Params.social.twitter | default site.Params.twitter }}
+<meta name="twitter:site" content="@{{ strings.TrimPrefix "@" . }}">
+{{- end }}
+
+{{- /* Site verification */}}
+{{- with site.Params.verification }}
+  {{- with .google }}
+<meta name="google-site-verification" content="{{ . }}">
+  {{- end }}{{ with .bing }}
+<meta name="msvalidate.01" content="{{ . }}">
+  {{- end }}{{ with .pinterest }}
+<meta name="p:domain_verify" content="{{ . }}">
+  {{- end }}{{ with .yandex }}
+<meta name="yandex-verification" content="{{ . }}">
+  {{- end }}{{ with .fediverse }}
+<meta name="fediverse:creator" content="{{ . }}">
+  {{- end }}
+{{- end }}
+
+{{- /* Icons: partials/favicons.html overrides; otherwise link the usual files the site actually has */}}
+{{- if templates.Exists "partials/favicons.html" }}
+{{ partialCached "favicons.html" site }}
+{{- else }}
+  {{- range slice (slice "apple-touch-icon.png" `rel="apple-touch-icon" sizes="180x180"`) (slice "favicon-32x32.png" `rel="icon" type="image/png" sizes="32x32"`) (slice "favicon-16x16.png" `rel="icon" type="image/png" sizes="16x16"`) (slice "favicon.ico" `rel="icon" sizes="any"`) (slice "site.webmanifest" `rel="manifest"`) }}
+    {{- if fileExists (path.Join "static" (index . 0)) }}
+<link {{ index . 1 | safeHTMLAttr }} href="{{ index . 0 | relURL }}">
+    {{- end }}
+  {{- end }}
+{{- end }}
+
+{{- /* Appearance before first paint (params: defaultAppearance, autoSwitchAppearance) */}}
 <script>
 (function () {
   var s = localStorage.getItem("appearance"), m = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -15,26 +124,41 @@
   document.documentElement.classList.toggle("dark", dark);
 })();
 </script>
-{{ if ne site.Params.googleFonts false }}
+{{ partial "language-redirect.html" . }}
+{{- if ne site.Params.googleFonts false }}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700&family=Montserrat:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap">
-{{ end }}
-{{- $zoom := and .IsPage (not site.Params.disableImageZoom) }}
+{{- end }}
+
+{{- /* CSS: theme → colour scheme (assets/css/schemes/<colorScheme>.css, may override the --c-* tokens) → zoom → custom.css */}}
+{{- $alg := site.Params.fingerprintAlgorithm | default "sha512" }}
 {{- $css := slice (resources.Get "css/compiled/main.css") }}
+{{- with site.Params.colorScheme }}{{ with resources.Get (printf "css/schemes/%s.css" (lower .)) }}{{ $css = $css | append . }}{{ end }}{{ end }}
 {{- if not site.Params.disableImageZoom }}{{ $css = $css | append (resources.Get "lib/zoom/style.css") }}{{ end }}{{/* same bundle name on every page, so not per-page */}}
 {{- with resources.Get "css/custom.css" }}{{ $css = $css | append . }}{{ end }}
-{{- $css = $css | resources.Concat "css/main.bundle.css" | minify | fingerprint }}
+{{- $css = $css | resources.Concat "css/main.bundle.css" | minify | fingerprint $alg }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+
 {{- $js := slice }}
 {{- if site.Params.enableSearch }}
   {{- $fuse := resources.Get "lib/fuse/fuse.min.cjs" }}
   {{- $js = $js | append (resources.FromString "lib/fuse/fuse.js" (replace $fuse.Content "module.exports=" "window.Fuse=")) }}
 {{- end }}
-{{- if $zoom }}
-  {{- with resources.Get "lib/zoom/zoom.min.umd.js" | fingerprint }}<script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>{{ end }}
+{{- if and .IsPage (not site.Params.disableImageZoom) }}
+  {{- with resources.Get "lib/zoom/zoom.min.umd.js" | fingerprint $alg }}
+<script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+  {{- end }}
 {{- end }}
-{{- $js = $js | append (resources.Get "js/main.js") | resources.Concat "js/main.bundle.js" | minify | fingerprint }}
+{{- $js = $js | append (resources.Get "js/main.js") | resources.Concat "js/main.bundle.js" | minify | fingerprint $alg }}
 <script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
 {{ partial "vendor.html" . }}
-{{ if templates.Exists "partials/extend-head.html" }}{{ partial "extend-head.html" . }}{{ end }}
+{{ partial "firebase.html" . }}
+{{ partial "schema.html" . }}
+{{- if hugo.IsProduction }}{{ partial "analytics/main.html" . }}{{ end }}
+{{- with site.Params.advertisement.adsense }}
+<meta name="google-adsense-account" content="{{ . }}">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ . }}" crossorigin="anonymous"></script>
+{{- end }}
+{{ if templates.Exists "partials/extend-head.html" }}{{ partialCached "extend-head.html" site }}{{ end }}
+{{ if templates.Exists "partials/extend-head-uncached.html" }}{{ partial "extend-head-uncached.html" . }}{{ end }}

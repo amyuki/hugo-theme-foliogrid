@@ -1,0 +1,24 @@
+{{- /* llms.txt (https://llmstxt.org): site title, description, then every section's pages as links.
+     Enable with outputs.home = [..., "LLMS"]. Pages with searchHidden are skipped. */ -}}
+{{- define "partials/inline/llms-section.html" -}}
+{{- $s := .section }}
+{{- $pages := where $s.RegularPages "Params.searchHidden" "!=" true }}
+{{- if or $pages $s.Sections }}
+
+{{ strings.Repeat (add .depth 1) "#" }} {{ $s.Title }}
+{{ range $pages }}
+- [{{ .Title }}]({{ .Params.externalUrl | default .Permalink }})
+{{- end }}
+{{- range $s.Sections }}{{ partial "inline/llms-section.html" (dict "section" . "depth" (add $.depth 1)) }}{{ end }}
+{{- end }}
+{{- end -}}
+# {{ site.Title }}
+{{ with site.Language.Params.description | default site.Params.description | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace }}
+> {{ . }}
+{{ end }}
+{{- with where (where site.RegularPages "Section" "") "Params.searchHidden" "!=" true }}
+{{ range . }}
+- [{{ .Title }}]({{ .Params.externalUrl | default .Permalink }})
+{{- end }}
+{{ end }}
+{{- range site.Sections }}{{ partial "inline/llms-section.html" (dict "section" . "depth" 1) }}{{ end }}

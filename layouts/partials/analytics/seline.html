@@ -1,0 +1,10 @@
+{{- $s := site.Params.selineAnalytics }}
+<script async src="https://cdn.seline.so/seline.js" data-token="{{ $s.token }}" data-id="seline-script"></script>
+{{- if ne $s.enableTrackEvent false }}
+<script>
+  document.querySelector('script[data-id="seline-script"]').addEventListener("load", () => {
+    const m = (p) => document.head.querySelector(`meta[property="${p}"]`)?.content;
+    seline.track("user:" + m("og:type") + ":" + m("og:title"), { type: m("og:type"), title: m("og:title"), url: m("og:url") });
+  });
+</script>
+{{- end }}

@@ -1,0 +1,54 @@
+{{- /* RSS 2.0. Home and sections list regular pages; terms list their pages. Limit: services.rss.limit.
+     Adds the author (params.author.email), copyright, a feature image (media:content) and rssnext follow_challenge. */ -}}
+{{- $pages := cond (or .IsHome .IsSection) (cond .IsHome site.RegularPages .RegularPages) .Pages }}
+{{- with site.Config.Services.RSS.Limit }}{{ if ge . 1 }}{{ $pages = $pages | first . }}{{ end }}{{ end }}
+{{- $author := site.Language.Params.author | default site.Params.author }}
+{{- $who := "" }}{{ with $author.email }}{{ $who = . }}{{ with $author.name }}{{ $who = printf "%s (%s)" $who . }}{{ end }}{{ end }}
+{{- $title := cond (eq .Title site.Title) site.Title (printf "%s · %s" .Title site.Title) }}
+{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>{{ $title }}</title>
+    <link>{{ .Permalink }}</link>
+    <description>{{ site.Language.Params.description | default site.Params.description | default $title }}</description>
+    <generator>Hugo</generator>
+    <language>{{ site.Language.Locale | default site.Language.Lang }}</language>
+    {{- with $who }}
+    <managingEditor>{{ . }}</managingEditor>
+    <webMaster>{{ . }}</webMaster>
+    {{- end }}
+    {{- if ne site.Params.footer.showCopyright false }}
+    <copyright>{{ with site.Params.copyright | default site.Copyright }}{{ replace . "{ year }" (string now.Year) | plainify }}{{ else }}© {{ now.Year }} {{ $author.name | default site.Title }}{{ end }}</copyright>
+    {{- end }}
+    {{- with $pages }}
+    <lastBuildDate>{{ (index .ByLastmod.Reverse 0).Lastmod.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</lastBuildDate>
+    {{- end }}
+    {{- with .OutputFormats.Get "RSS" }}
+    {{ printf "<atom:link href=%q rel=\"self\" type=%q />" .Permalink .MediaType | safeHTML }}
+    {{- end }}
+    {{- with site.Params.rssnext }}{{ if and .feedId .userId }}
+    <follow_challenge>
+      <feedId>{{ .feedId }}</feedId>
+      <userId>{{ .userId }}</userId>
+    </follow_challenge>
+    {{- end }}{{ end }}
+    {{- range $pages }}
+    <item>
+      <title>{{ .Title }}</title>
+      <link>{{ .Permalink }}</link>
+      <pubDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</pubDate>
+      {{- with $who }}
+      <author>{{ . }}</author>
+      {{- end }}
+      <guid>{{ .Permalink }}</guid>
+      <description>{{ .Description | default .Summary | transform.XMLEscape | safeHTML }}</description>
+      {{- range first 6 (.Params.tags | default slice) }}
+      <category>{{ . }}</category>
+      {{- end }}
+      {{- with partial "functions/card-image.html" . }}
+      <media:content url="{{ absURL . }}" medium="image" />
+      {{- end }}
+    </item>
+    {{- end }}
+  </channel>
+</rss>

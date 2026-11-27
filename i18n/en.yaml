@@ -132,3 +132,4 @@ foliogrid:
   previous: "Previous"
   next: "Next"
   slide: "Slide {{ .n }}"
+  like: "Like"

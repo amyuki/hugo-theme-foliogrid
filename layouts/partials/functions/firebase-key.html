@@ -1,0 +1,11 @@
+{{/* Firebase document key for a page, matching existing view/like data:
+     content path with any ".<lang>.md" folded to ".md" | term_<term> | taxonomy_<plural> | home. "" when none. */}}
+{{- $k := "" }}
+{{- if eq .Kind "term" }}{{ $k = print "term_" .Data.Term }}
+{{- else if eq .Kind "taxonomy" }}{{ $k = print "taxonomy_" .Data.Plural }}
+{{- else if eq .Kind "home" }}{{ $k = "home" }}
+{{- else }}{{ with .File }}
+  {{- $k = replace .Path "\\" "/" }}
+  {{- range $.AllTranslations }}{{ $k = replace $k (print "." .Language.Lang ".md") ".md" }}{{ end }}
+{{- end }}{{ end }}
+{{- return $k }}

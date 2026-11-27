@@ -1,0 +1,2 @@
+{{- $f := site.Params.fathomAnalytics }}
+<script defer src="https://{{ $f.domain | default "cdn.usefathom.com" }}/script.js" data-site="{{ $f.site }}"></script>

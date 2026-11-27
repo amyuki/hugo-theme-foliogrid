@@ -1,6 +1,6 @@
 {{/* Resolve an image URL. dict:
      page, frontMatter (bool: try .Params.featureimage first), globs (page-bundle patterns),
-     fallback (path/URL, e.g. site.Params.defaultFeaturedImage), width (resize if wider; default 1200).
+     fallback (path/URL, e.g. site.Params.defaultFeaturedImage), width (resize if wider; default 1200), format (default webp).
      Local rasters found as page/global resources are resized to webp. Returns "" if nothing. */}}
 {{- $p := .page }}
 {{- $res := false }}
@@ -23,6 +23,6 @@
 {{- end }}
 {{- with $res }}
   {{- $w := $.width | default 1200 }}
-  {{- if and (in (slice "jpeg" "png" "webp") .MediaType.SubType) (gt .Width $w) }}{{ $url = (.Resize (printf "%dx webp" $w)).RelPermalink }}{{ else }}{{ $url = .RelPermalink }}{{ end }}
+  {{- if and (in (slice "jpeg" "png" "webp") .MediaType.SubType) (gt .Width $w) }}{{ $url = (.Resize (printf "%dx %s" $w ($.format | default "webp"))).RelPermalink }}{{ else }}{{ $url = .RelPermalink }}{{ end }}
 {{- end }}
 {{- return $url }}

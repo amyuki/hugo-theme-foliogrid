@@ -1,0 +1,7 @@
+# Theme defaults merged into the site config.
+# llms.txt: add "LLMS" to the site's [outputs] home list to publish /llms.txt.
+[outputFormats.LLMS]
+  mediaType = "text/plain"
+  baseName = "llms"
+  isPlainText = true
+  notAlternative = true

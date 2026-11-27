@@ -1,0 +1,41 @@
+{{/* schema.org JSON-LD: WebSite on the home page, Article (+ BreadcrumbList when enableStructuredBreadcrumbs) on pages.
+     Built as dicts and jsonify'd so titles with quotes can't break the JSON. */}}
+{{- $iso := "2006-01-02T15:04:05-07:00" }}
+{{- $siteAuthor := site.Language.Params.author | default site.Params.author }}
+{{- if .IsHome }}
+  {{- $s := dict "@context" "https://schema.org" "@type" "WebSite" "@id" site.Home.Permalink "url" site.Home.Permalink "name" site.Title }}
+  {{- with site.Language.Params.description | default site.Params.description }}{{ $s = merge $s (dict "description" .) }}{{ end }}
+  {{- with site.Language.Locale }}{{ $s = merge $s (dict "inLanguage" .) }}{{ end }}
+  {{- with site.Params.keywords }}{{ $s = merge $s (dict "keywords" .) }}{{ end }}
+  {{- with $siteAuthor.name }}{{ $s = merge $s (dict "publisher" (dict "@type" "Person" "name" .)) }}{{ end }}
+<script type="application/ld+json">{{ $s | jsonify | safeJS }}</script>
+{{- else if .IsPage }}
+  {{- /* Author: first `authors` entry found in data/authors/, else the site author */}}
+  {{- $a := $siteAuthor }}
+  {{- with .Params.authors }}{{ with index hugo.Data.authors (index . 0 | lower) }}{{ $a = . }}{{ end }}{{ end }}
+  {{- $person := dict "@type" "Person" "name" ($a.name | default "") }}
+  {{- with $a.image }}
+    {{- $u := . }}{{ if not (strings.Contains . "://") }}{{ with resources.Get . }}{{ $u = .Permalink }}{{ else }}{{ $u = absURL . }}{{ end }}{{ end }}
+    {{- $person = merge $person (dict "image" $u) }}
+  {{- end }}
+  {{- $same := slice }}{{ range or $a.social $a.links }}{{ range $k, $u := . }}{{ if strings.Contains $u "://" }}{{ $same = $same | append $u }}{{ end }}{{ end }}{{ end }}
+  {{- with $same }}{{ $person = merge $person (dict "sameAs" .) }}{{ end }}
+  {{- $art := dict "@context" "https://schema.org" "@type" "Article" "headline" .Title "name" .Title "url" .Permalink "mainEntityOfPage" .Permalink "author" $person "wordCount" .WordCount }}
+  {{- with .Section }}{{ $art = merge $art (dict "articleSection" ((site.GetPage .).Title | default .)) }}{{ end }}
+  {{- with .Description }}{{ $art = merge $art (dict "description" .) }}{{ end }}
+  {{- with site.Language.Locale }}{{ $art = merge $art (dict "inLanguage" .) }}{{ end }}
+  {{- with partial "functions/card-image.html" . }}{{ $art = merge $art (dict "image" (absURL .)) }}{{ end }}
+  {{- if gt .Date.Year 1 }}{{ $art = merge $art (dict "dateCreated" (.Date.Format $iso) "copyrightYear" (.PublishDate.Format "2006")) }}{{ end }}
+  {{- if gt .PublishDate.Year 1 }}{{ $art = merge $art (dict "datePublished" (.PublishDate.Format $iso)) }}{{ end }}
+  {{- if gt .Lastmod.Year 1 }}{{ $art = merge $art (dict "dateModified" (.Lastmod.Format $iso)) }}{{ end }}
+  {{- if gt .ExpiryDate.Year 1 }}{{ $art = merge $art (dict "expires" (.ExpiryDate.Format $iso)) }}{{ end }}
+  {{- with .Keywords | default .Params.tags }}{{ $art = merge $art (dict "keywords" .) }}{{ end }}
+  {{- $out := slice $art }}
+  {{- if site.Params.enableStructuredBreadcrumbs }}
+    {{- $items := slice }}
+    {{- range .Ancestors.Reverse }}{{ if not .IsHome }}{{ $items = $items | append (dict "@type" "ListItem" "position" (add (len $items) 1) "name" .Title "item" .Permalink) }}{{ end }}{{ end }}
+    {{- $items = $items | append (dict "@type" "ListItem" "position" (add (len $items) 1) "name" .Title "item" .Permalink) }}
+    {{- $out = $out | append (dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement" $items) }}
+  {{- end }}
+<script type="application/ld+json">{{ $out | jsonify | safeJS }}</script>
+{{- end }}

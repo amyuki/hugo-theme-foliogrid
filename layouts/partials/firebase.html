@@ -1,0 +1,16 @@
+{{/* Firebase views / likes (params.firebase.*). The page's own keys go in #firebase-config;
+     counters anywhere on the page are [data-fb="views|likes"][data-fb-key]. The SDK loads when the browser is idle. */}}
+{{- with site.Params.firebase }}{{ if .apiKey }}
+  {{- $key := partial "functions/firebase-key.html" $ }}
+  {{- $cfg := dict "apiKey" .apiKey "authDomain" .authDomain "projectId" .projectId "storageBucket" .storageBucket "messagingSenderId" .messagingSenderId "appId" .appId "measurementId" .measurementId }}
+<script id="firebase-config" type="application/json"{{ with $key }} data-views="views_{{ . }}" data-likes="likes_{{ . }}"{{ end }}>{{ $cfg | jsonify | safeJS }}</script>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  {{- with resources.Get "js/firebase.js" | minify | fingerprint (site.Params.fingerprintAlgorithm | default "sha512") }}
+<script>
+  (() => {
+    const load = () => import({{ .RelPermalink }});
+    "requestIdleCallback" in window ? requestIdleCallback(load, { timeout: 4000 }) : addEventListener("load", () => setTimeout(load, 1500));
+  })();
+</script>
+  {{- end }}
+{{- end }}{{ end }}
