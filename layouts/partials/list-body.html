@@ -20,7 +20,7 @@
   {{- if .cardView }}
   <div class="grid gap-x-6 gap-y-10 sm:grid-cols-2 {{ if .wide }}lg:grid-cols-3{{ end }}">
     {{- range .pages }}
-      {{- if eq $.cardStyle "overlay" }}{{ partial "article-link/overlay.html" (dict "page" . "ratio" "3/4") }}
+      {{- if eq $.cardStyle "overlay" }}{{ partial "article-link/overlay.html" (dict "page" . "ratio" "3/4" "excerpt" (cond $.summary 100 0)) }}
       {{- else }}{{ partial "article-link/card.html" (dict "page" . "style" $.cardStyle "excerpt" (cond $.summary 100 0)) }}{{ end }}
     {{- end }}
   </div>

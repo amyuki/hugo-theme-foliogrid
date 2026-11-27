@@ -1,12 +1,15 @@
-{{/* Grid overlay card: text over image with bottom gradient. dict: page, ratio, size */}}
+{{/* Grid overlay card: centred white text over the image, on a bottom gradient; the text block lifts on hover.
+     dict: page, ratio (default "3/4"), excerpt (chars; 0 or unset = none) */}}
 {{- $p := .page }}
 {{- $ratio := .ratio | default "3/4" }}
 {{- $img := partial "functions/card-image.html" $p }}
 <article class="group relative overflow-hidden bg-head" style="{{ printf "aspect-ratio: %s" ($ratio) | safeCSS }}">
   {{- with $img }}<img src="{{ . }}" alt="" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">{{ end }}
-  <div class="band-dark absolute inset-x-0 bottom-0 px-4 pt-16 pb-8 bg-linear-to-t from-black/80 to-transparent [&_.fg-cat]:text-white/80 [&_.fg-meta]:text-white/70">
+  <div class="band-dark absolute inset-x-0 bottom-0 px-4 py-8 text-center bg-linear-to-t from-black/75 to-transparent transition-[padding] duration-300 group-hover:pb-16
+              [&_.fg-cat]:text-white/85 [&_.fg-meta]:text-white/80 [&_.fg-meta]:justify-center [&_.fg-excerpt]:text-white/85 [&_.fg-excerpt]:line-clamp-2 [&_a:hover]:text-white">
     {{ partial "article-meta/kicker.html" $p }}
     <h3 class="fg-post-title text-xl mt-1"><a href="{{ $p.RelPermalink }}" class="after:absolute after:inset-0">{{ $p.Title }}</a></h3>
     <div class="mt-2">{{ partial "article-meta/basic.html" (dict "context" $p "scope" "list") }}</div>
+    {{- with .excerpt }}{{ partial "article-link/excerpt.html" (dict "page" $p "n" .) }}{{ end }}
   </div>
 </article>

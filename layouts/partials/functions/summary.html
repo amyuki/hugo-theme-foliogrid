@@ -1,0 +1,4 @@
+{{/* Plain-text summary of a page: .Summary without the heading "#" anchors (render-heading), tags stripped,
+     entities decoded, whitespace collapsed. Context: page. */}}
+{{- $s := .Summary | replaceRE `<a [^>]*class="heading-anchor[^"]*"[^>]*>#</a>` "" | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace }}
+{{- return $s }}

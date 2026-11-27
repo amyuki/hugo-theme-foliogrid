@@ -1,5 +1,5 @@
 {{- $out := slice }}
 {{- range where site.RegularPages "Section" "in" site.MainSections }}
-  {{- $out = $out | append (dict "title" .Title "permalink" .RelPermalink "summary" (.Description | default (.Summary | plainify | htmlUnescape | truncate 140)) "date" (.Date | time.Format (site.Language.Params.dateFormat | default ":date_long")) "tags" (.Params.tags | default slice)) }}
+  {{- $out = $out | append (dict "title" .Title "permalink" .RelPermalink "summary" (.Description | default (partial "functions/summary.html" . | truncate 140)) "date" (.Date | time.Format (site.Language.Params.dateFormat | default ":date_long")) "tags" (.Params.tags | default slice)) }}
 {{- end }}
 {{- $out | jsonify }}

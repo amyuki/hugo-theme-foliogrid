@@ -14,7 +14,7 @@
 {{- /* Description: first non-empty of params.seo.metaDescriptionOrder (front-matter summary | description | site).
      On pages, "site" means the auto summary first, then the site description. */}}
 {{- $siteDesc := site.Language.Params.description | default site.Params.description }}
-{{- if .IsPage }}{{ $siteDesc = .Summary | plainify | htmlUnescape | strings.TrimSpace | truncate 160 | default $siteDesc }}{{ end }}
+{{- if .IsPage }}{{ $siteDesc = partial "functions/summary.html" . | truncate 160 | default $siteDesc }}{{ end }}
 {{- $src := dict "summary" .Params.summary "description" .Description "site" $siteDesc }}
 {{- $desc := "" }}{{ range site.Params.seo.metaDescriptionOrder | default (slice "summary" "description" "site") }}{{ $desc = $desc | default (index $src (lower .)) }}{{ end }}
 {{- $desc = $desc | plainify | strings.TrimSpace }}

@@ -41,7 +41,7 @@
       <author>{{ . }}</author>
       {{- end }}
       <guid>{{ .Permalink }}</guid>
-      <description>{{ .Description | default .Summary | transform.XMLEscape | safeHTML }}</description>
+      <description>{{ .Description | default (.Summary | replaceRE `<a [^>]*class="heading-anchor[^"]*"[^>]*>#</a>` "") | transform.XMLEscape | safeHTML }}</description>
       {{- range first 6 (.Params.tags | default slice) }}
       <category>{{ . }}</category>
       {{- end }}
