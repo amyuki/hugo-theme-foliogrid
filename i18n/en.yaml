@@ -129,3 +129,6 @@ foliogrid:
   posts_count:
     one: "{{ .Count }} post"
     other: "{{ .Count }} posts"
+  previous: "Previous"
+  next: "Next"
+  slide: "Slide {{ .n }}"

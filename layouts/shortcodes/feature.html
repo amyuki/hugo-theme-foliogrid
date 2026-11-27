@@ -1,0 +1,9 @@
+{{- $h := .Get "headingLevel" | default "h2" }}{{ if not (in (slice "h1" "h2" "h3" "h4" "h5" "h6") $h) }}{{ $h = "h2" }}{{ end }}
+<article class="group flex flex-col p-7 border border-line bg-card transition-colors hover:border-head">
+  <span class="inline-flex self-start p-3 bg-head text-bg text-xl">{{ partial "icon.html" (.Get "icon" | default "wand-magic-sparkles") }}</span>
+  {{ printf `<%s class="mt-5 font-title text-lg">` $h | safeHTML }}{{ .Get "title" | default "Feature" | markdownify }}{{ printf `</%s>` $h | safeHTML }}
+  <div class="mt-2 text-sm leading-6 text-body">{{ .Inner | markdownify }}</div>
+  {{- with .Get "url" }}
+  <a href="{{ . | safeURL }}" class="mt-auto pt-5 inline-flex items-center gap-2 font-heading text-xs font-semibold uppercase tracking-wide text-head hover:text-accent">{{ $.Get "label" | default "Learn more" | markdownify }} {{ partial "icon.html" "link" }}</a>
+  {{- end }}
+</article>

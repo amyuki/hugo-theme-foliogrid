@@ -1,3 +1,4 @@
-{{- $n := .n | default 90 }}{{ if gt $n 0 }}
+{{/* Excerpt line. dict: page, n (chars; 0 hides, unset = 90) */}}
+{{- $n := 90 }}{{ with .n }}{{ $n = int . }}{{ else }}{{ if eq .n 0 }}{{ $n = 0 }}{{ end }}{{ end }}{{ if gt $n 0 }}
 <p class="fg-excerpt">{{ .page.Description | default (.page.Summary | plainify) | htmlUnescape | truncate $n }}</p>
 {{- end }}

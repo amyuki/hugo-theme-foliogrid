@@ -1,0 +1,5 @@
+{{- /* accordion: mode "collapse" (one open at a time, default) | "open"; separated (bool) */ -}}
+{{- $sep := in (slice true "true") (.Get "separated") }}
+<div class="not-prose {{ if $sep }}space-y-2{{ else }}border border-line [&>details+details]:border-t [&>details+details]:border-line{{ end }}" data-accordion="{{ .Get "mode" | default "collapse" }}">
+  {{- .Inner -}}
+</div>

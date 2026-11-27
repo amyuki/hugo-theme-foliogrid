@@ -1,0 +1,9 @@
+{{- /* Gallery width classes (grid-w10 … grid-w100, with sm: md: lg: xl: 2xl: prefixes). Rendered by vendor.html via ExecuteAsTemplate. */ -}}
+{{- $w := slice 10 15 20 25 30 33 35 40 45 50 55 60 65 66 70 75 80 85 90 95 100 }}
+{{- $bp := slice (slice "" "") (slice "sm\\:" "640px") (slice "md\\:" "853px") (slice "lg\\:" "1024px") (slice "xl\\:" "1280px") (slice "\\32xl\\:" "1536px") }}
+.gallery img, .gallery figure { margin: 0 !important; display: block; }
+.gallery figcaption { margin-top: 0.25rem; font-size: 0.875rem; color: var(--c-muted); }
+{{ range $bp }}{{ $pre := index . 0 }}{{ with index . 1 }}@media (width >= {{ . }}) { {{ end }}
+{{- range $w }}{{ $pct := cond (eq . 33) "33.33" (cond (eq . 66) "66.66" (string .)) }}.{{ $pre }}grid-w{{ . }} { width: calc({{ $pct }}% - 5px); }
+{{ end }}{{ if index . 1 }}}{{ end }}
+{{ end }}

@@ -1,0 +1,9 @@
+{{- $url := .Get "url" }}
+{{- $start := sub (.Get "startLine" | default 1 | int) 1 }}
+{{- $end := .Get "endLine" | default -1 | int }}
+{{- with try (resources.GetRemote $url) }}{{ with .Value }}
+  {{- $lines := split .Content "\n" }}
+  {{- if or (eq $end -1) (gt $end (len $lines)) }}{{ $end = len $lines }}{{ end }}
+  {{- if gt $start $end }}{{ errorf "codeimporter shortcode: startLine is greater than endLine: %s" $.Position }}{{ end }}
+  {{- printf "```%s\n%s\n```" ($.Get "type") (delimit (after $start (first $end $lines)) "\n") | $.Page.RenderString (dict "display" "block") }}
+{{- else }}{{ warnf "codeimporter shortcode: unable to fetch %q: %s" $url $.Position }}{{ end }}{{ end }}

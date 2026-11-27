@@ -1,0 +1,57 @@
+{{- /* video: src (required), poster, caption, ratio ("16/9"), fit (contain|cover|fill), preload (metadata|auto|none),
+     autoplay, loop, muted, controls (default on), playsinline (default on), start / end (seconds). */ -}}
+{{- $srcRaw := .Get "src" }}{{ if not $srcRaw }}{{ errorf "video shortcode: src is required: %s" .Position }}{{ end }}
+{{- $src := partial "inline/video-src.html" (dict "page" .Page "raw" $srcRaw) }}
+{{- if not $src }}{{ errorf "video shortcode: unable to resolve src %q: %s" $srcRaw .Position }}{{ end }}
+
+{{- $poster := "" }}
+{{- with .Get "poster" }}
+  {{- $poster = partial "inline/video-src.html" (dict "page" $.Page "raw" .) }}
+  {{- if not $poster }}{{ warnf "video shortcode: unable to resolve poster %q: %s" . $.Position }}{{ end }}
+{{- else }}
+  {{- $u := urls.Parse $srcRaw }}
+  {{- if not $u.IsAbs }}{{ with .Page.Resources.GetMatch (printf "%s.*" (strings.TrimSuffix (path.Ext $u.Path) (path.Base $u.Path))) }}{{ if eq .MediaType.MainType "image" }}{{ $poster = .RelPermalink }}{{ end }}{{ end }}{{ end }}
+{{- end }}
+
+{{- $ratio := replace (.Get "ratio" | default "16/9") " " "" }}
+{{- if not (findRE `^\d+/\d+$` $ratio) }}{{ errorf "video shortcode: invalid ratio %q: %s" $ratio .Position }}{{ end }}
+{{- $preload := lower (.Get "preload" | default "metadata") }}
+{{- if not (in (slice "metadata" "auto" "none") $preload) }}{{ errorf "video shortcode: invalid preload %q: %s" $preload .Position }}{{ end }}
+{{- $fit := index (dict "contain" "object-contain" "cover" "object-cover" "fill" "object-fill") (lower (.Get "fit" | default "contain")) }}
+{{- if not $fit }}{{ errorf "video shortcode: invalid fit %q: %s" (.Get "fit") .Position }}{{ end }}
+
+{{- $on := slice "true" "1" "yes" "on" }}
+{{- $flag := dict }}
+{{- range slice (slice "autoplay" "") (slice "loop" "") (slice "muted" "") (slice "controls" "true") (slice "playsinline" "true") }}
+  {{- $flag = merge $flag (dict (index . 0) (in $on (lower (string ($.Get (index . 0) | default (index . 1)))))) }}
+{{- end }}
+
+{{- $t := slice }}
+{{- range slice "start" "end" }}
+  {{- $v := strings.TrimSpace (string ($.Get . | default "")) }}
+  {{- if and $v (not (findRE `^\d+(\.\d+)?$` $v)) }}{{ warnf "video shortcode: invalid %s %q: %s" . $v $.Position }}{{ $v = "" }}{{ end }}
+  {{- $t = $t | append $v }}
+{{- end }}
+{{- $start := index $t 0 }}{{ $end := index $t 1 }}
+{{- if and $start $end (ge (float $start) (float $end)) }}{{ warnf "video shortcode: start must be < end: %s" .Position }}{{ $start = "" }}{{ $end = "" }}{{ end }}
+{{- $frag := "" }}
+{{- if and $start $end }}{{ $frag = printf "t=%s,%s" $start $end }}{{ else if $start }}{{ $frag = printf "t=%s" $start }}{{ else if $end }}{{ $frag = printf "t=,%s" $end }}{{ end }}
+{{- $srcT := $src }}{{ with $frag }}{{ $srcT = printf "%s%s%s" $src (cond (strings.Contains $src "#") "&" "#") . }}{{ end }}
+
+<figure>
+  <video class="w-full bg-black {{ $fit }}" style="{{ printf "aspect-ratio: %s" (replace $ratio "/" " / ") | safeCSS }}" preload="{{ $preload }}"
+    {{- with $poster }} poster="{{ . }}"{{ end }}{{ if $flag.autoplay }} autoplay{{ end }}{{ if $flag.loop }} loop{{ end }}{{ if $flag.muted }} muted{{ end }}{{ if $flag.controls }} controls{{ end }}{{ if $flag.playsinline }} playsinline{{ end }}>
+    <source src="{{ $srcT }}">
+    <p><a href="{{ $src }}">{{ $src }}</a></p>
+  </video>
+  {{- with .Get "caption" }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}
+</figure>
+
+{{- define "partials/inline/video-src.html" }}
+  {{- $u := urls.Parse .raw }}{{ $p := strings.TrimPrefix "/" $u.Path }}{{ $out := "" }}
+  {{- $res := or (.page.Resources.GetMatch $p) (resources.Get $p) }}
+  {{- if $u.IsAbs }}{{ $out = $u.String }}
+  {{- else if $res }}{{ $out = $res.RelPermalink }}
+  {{- else if fileExists (path.Join "static" $p) }}{{ $out = relURL $p }}{{ end }}
+  {{- return $out }}
+{{- end }}

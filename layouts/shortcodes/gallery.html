@@ -1,0 +1,13 @@
+{{- /* gallery: inner <img class="grid-w33 md:grid-w25 …"> tags packed with Packery. src may be a page resource, asset or URL. */ -}}
+{{- $content := .Inner }}
+{{- range findRE `<img\s+[^>]*>` $content }}
+  {{- $tag := . }}{{ $new := . }}
+  {{- with findRESubmatch `src=['"]([^'"]+)['"]` $tag }}
+    {{- $src := index (index . 0) 1 }}{{ $final := $src }}
+    {{- if not (strings.HasPrefix $src "http") }}{{ with or ($.Page.Resources.GetMatch $src) (resources.GetMatch $src) }}{{ $final = .RelPermalink }}{{ end }}{{ end }}
+    {{- $new = replace $tag (index (index . 0) 0) (printf `src="%s"` $final) }}
+  {{- end }}
+  {{- if not (findRE `\salt=` $new) }}{{ $new = replaceRE `^<img\s` `<img alt="" ` $new }}{{ end }}
+  {{- $content = replace $content $tag $new }}
+{{- end }}
+<div id="gallery-{{ partial "functions/uid.html" . }}" class="gallery not-prose" data-lb-prev="{{ i18n "foliogrid.previous" }}" data-lb-next="{{ i18n "foliogrid.next" }}" data-lb-close="{{ i18n "search.close_button_title" }}">{{ $content | safeHTML }}</div>

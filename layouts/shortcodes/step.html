@@ -1,0 +1,5 @@
+<li class="relative">
+  <span class="absolute -start-14 top-0 flex size-8 items-center justify-center bg-head text-bg font-heading text-sm font-bold">{{ .Get "number" | default "•" }}</span>
+  <h3 class="font-title text-lg">{{ .Get "title" | default "Step" | markdownify }}</h3>
+  <div class="mt-1 text-body">{{ .Inner | markdownify }}</div>
+</li>

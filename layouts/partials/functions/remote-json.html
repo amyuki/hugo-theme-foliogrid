@@ -1,0 +1,8 @@
+{{/* Fetch + decode remote JSON at build time. dict: url, name (shortcode, for warnings), pos. Returns dict (empty on failure). */}}
+{{- $data := dict }}
+{{- with try (resources.GetRemote .url) }}
+  {{- with .Err }}{{ warnf "%s shortcode: failed to fetch %q: %s" $.name $.url $.pos }}
+  {{- else with .Value }}{{ $data = . | transform.Unmarshal }}
+  {{- else }}{{ warnf "%s shortcode: no response from %q: %s" $.name $.url $.pos }}{{ end }}
+{{- end }}
+{{- return $data }}

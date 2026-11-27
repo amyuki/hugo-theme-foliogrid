@@ -1,0 +1,5 @@
+<div class="border-t-[3px] border-head pt-5 text-center">
+  <p class="font-title text-4xl font-bold text-head">{{ .Get "value" | default "0" | markdownify }}</p>
+  <p class="mt-2 font-heading text-xs font-semibold uppercase tracking-wide text-accent">{{ .Get "label" | default "Metric" | markdownify }}</p>
+  {{- with .Inner }}<div class="mt-2 text-sm text-body">{{ . | markdownify }}</div>{{ end }}
+</div>

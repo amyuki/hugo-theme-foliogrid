@@ -1,0 +1,31 @@
+{{- /* Ansible Galaxy role (role="ns.name") or collection (collection="ns.name") card. */ -}}
+{{- $role := .Get "role" }}{{ $coll := .Get "collection" }}
+{{- $parts := split ($role | default $coll) "." }}{{ $ns := index $parts 0 }}{{ $name := index $parts 1 }}
+{{- $c := dict "label" (cond (ne $role "") "role" "collection") "title" (print $ns "." $name) }}
+{{- if $role }}
+  {{- $c = merge $c (dict "url" (print "https://galaxy.ansible.com/ui/standalone/roles/" $ns "/" $name "/")) }}
+  {{- with partial "functions/remote-json.html" (dict "url" (print "https://galaxy.ansible.com/api/v1/roles/?owner__username=" $ns "&name=" $name) "name" "ansible" "pos" .Position) }}
+    {{- with index (.results | default slice) 0 }}
+      {{- $c = merge $c (dict "ok" true "description" .description "downloads" .download_count "tags" .summary_fields.tags) }}
+      {{- with index (.summary_fields.versions | default slice) 0 }}{{ $c = merge $c (dict "version" .name) }}{{ end }}
+    {{- end }}
+  {{- end }}
+{{- else if $coll }}
+  {{- $api := print "https://galaxy.ansible.com/api/v3/plugin/ansible/content/published/collections/index/" $ns "/" $name "/" }}
+  {{- $c = merge $c (dict "url" (print "https://galaxy.ansible.com/ui/repo/published/" $ns "/" $name "/")) }}
+  {{- with partial "functions/remote-json.html" (dict "url" $api "name" "ansible" "pos" .Position) }}
+    {{- $c = merge $c (dict "ok" true "downloads" .download_count) }}
+    {{- with .highest_version.version }}
+      {{- $c = merge $c (dict "version" .) }}
+      {{- with (partial "functions/remote-json.html" (dict "url" (print $api "versions/" . "/") "name" "ansible" "pos" $.Position)).metadata }}
+        {{- $c = merge $c (dict "description" .description "tags" .tags "license" (index (.license | default (slice "")) 0)) }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- if $c.ok }}
+  {{- $stats := slice (dict "icon" "download" "value" ($c.downloads | default 0)) }}
+  {{- with $c.version }}{{ $stats = $stats | append (dict "icon" "tag" "value" .) }}{{ end }}
+  {{- with $c.license }}{{ $stats = $stats | append (dict "icon" "scale-balanced" "value" .) }}{{ end }}
+{{ partial "repo-card.html" (dict "id" (print "ansible-" (partial "functions/uid.html" .)) "url" $c.url "icon" "ansible" "title" $c.title "description" $c.description "label" $c.label "stats" $stats "tags" $c.tags) }}
+{{- end }}

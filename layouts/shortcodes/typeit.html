@@ -1,0 +1,9 @@
+{{- /* Typewriter effect. Inner lines are typed one by one. Options: tag, class, initialString, speed, lifeLike,
+     startDelay, breakLines, waitUntilVisible, loop, randomLines. */ -}}
+{{- $lines := slice }}{{ range split .Inner "\n" }}{{ with strings.TrimSpace . }}{{ $lines = $lines | append . }}{{ end }}{{ end }}
+{{- $opt := dict "strings" $lines "speed" (.Get "speed" | default 100 | int) "startDelay" (.Get "startDelay" | default 0 | int) }}
+{{- range slice (slice "lifeLike" false) (slice "breakLines" true) (slice "waitUntilVisible" true) (slice "loop" false) (slice "randomLines" false) }}
+  {{- $v := $.Get (index . 0) }}{{ $opt = merge $opt (dict (index . 0) (cond (eq $v nil) (index . 1) (in (slice true "true") $v))) }}
+{{- end }}
+{{- $tag := .Get "tag" | default "div" }}
+{{ printf `<%s class="fg-typeit %s" data-typeit="%s">%s</%s>` $tag (.Get "class" | default "" | htmlEscape) ($opt | jsonify | htmlEscape) (.Get "initialString" | default "") $tag | safeHTML }}

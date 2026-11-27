@@ -1,0 +1,7 @@
+{{- /* One tab inside tabs: label, icon, md (default true). Collected by the parent, renders nothing itself. */ -}}
+{{- $content := .Inner }}
+{{- if not (in (slice false "false") (.Get "md")) }}
+  {{- $content = .InnerDeindent | strings.TrimSpace }}
+  {{- $content = cond (strings.HasPrefix $content "<") ($content | safeHTML) ($content | .Page.RenderString (dict "display" "block")) }}
+{{- end }}
+{{- .Parent.Store.Set "tabs" ((.Parent.Store.Get "tabs" | default slice) | append (dict "label" (.Get "label") "icon" (.Get "icon") "content" $content)) -}}

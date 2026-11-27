@@ -1,9 +1,37 @@
-{{/* Per-page third-party libs. KaTeX when the page uses the katex shortcode. */}}
+{{/* Per-page third-party libs, loaded only when the page uses the shortcode that needs them. */}}
+{{- define "partials/inline/vendor-js.html" }}{{ with .js | fingerprint }}<script{{ if $.defer }} defer{{ end }} src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>{{ end }}{{ end }}
+{{- define "partials/inline/vendor-css.html" }}{{ with . | fingerprint }}<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">{{ end }}{{ end }}
+
 {{- if .HasShortcode "katex" }}
-  {{- $css := resources.Get "lib/katex/katex.min.css" | fingerprint }}
-  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
-  {{- $init := resources.FromString "js/katex-init.js" `document.addEventListener("DOMContentLoaded",function(){renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"\[",right:"\]",display:true},{left:"\(",right:"\)",display:false}]})});` }}
-  {{- $js := slice (resources.Get "lib/katex/katex.min.js") (resources.Get "lib/katex/auto-render.min.js") $init | resources.Concat "js/katex.bundle.js" | fingerprint }}
-  <script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+  {{- partial "inline/vendor-css.html" (resources.Get "lib/katex/katex.min.css") }}
+  {{- $init := resources.FromString "js/katex-init.js" `document.addEventListener("DOMContentLoaded",function(){renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"\\[",right:"\\]",display:true},{left:"\\(",right:"\\)",display:false}]})});` }}
+  {{- partial "inline/vendor-js.html" (dict "defer" true "js" (slice (resources.Get "lib/katex/katex.min.js") (resources.Get "lib/katex/auto-render.min.js") $init | resources.Concat "js/katex.bundle.js")) }}
   {{- range resources.Match "lib/katex/fonts/*" }}{{/* publish fonts next to katex.min.css */}}{{ $_ := .RelPermalink }}{{ end }}
+{{- end }}
+
+{{- if .HasShortcode "mermaid" }}
+  {{- partial "inline/vendor-js.html" (dict "defer" true "js" (slice (resources.Get "lib/mermaid/mermaid.min.js") (resources.Get "js/mermaid-init.js" | minify) | resources.Concat "js/mermaid.bundle.js")) }}
+{{- end }}
+
+{{- if .HasShortcode "chart" }}
+  {{- partial "inline/vendor-js.html" (dict "defer" true "js" (slice (resources.Get "lib/chart/chart.min.js") (resources.Get "js/chart-init.js" | minify) | resources.Concat "js/chart.bundle.js")) }}
+{{- end }}
+
+{{- if .HasShortcode "gallery" }}
+  {{- partial "inline/vendor-css.html" (resources.Get "css/gallery.css" | resources.ExecuteAsTemplate "css/gallery.css" . | minify) }}
+  {{- $init := resources.FromString "js/gallery-init.js" `addEventListener("load",()=>document.querySelectorAll(".gallery").forEach(g=>{const d=g.dataset;new Packery(g,{percentPosition:d.packeryPercentPosition!=="false",gutter:d.packeryGutter===undefined?5:+d.packeryGutter,resize:d.packeryResize!=="false"})}));` }}
+  {{- partial "inline/vendor-js.html" (dict "defer" true "js" (slice (resources.Get "lib/packery/packery.pkgd.min.js") $init | resources.Concat "js/gallery.bundle.js")) }}
+{{- end }}
+
+{{- if .HasShortcode "youtubeLite" }}
+  {{- partial "inline/vendor-css.html" (resources.Get "lib/lite-youtube-embed/lite-yt-embed.css") }}
+  {{- partial "inline/vendor-js.html" (dict "js" (resources.Get "lib/lite-youtube-embed/lite-yt-embed.js")) }}
+{{- end }}
+
+{{- /* Repository cards: language dot colours */}}
+{{- $repo := false }}{{ range slice "github" "gitea" "forgejo" "codeberg" "huggingface" }}{{ if $.HasShortcode . }}{{ $repo = true }}{{ end }}{{ end }}
+{{- if $repo }}
+  {{- $rules := slice `.language-dot{background:#0077b6}` `.language-dot[data-language="model"]{background:#ff6b35}` }}
+  {{- range $lang, $c := hugo.Data.repoColors }}{{ with $c }}{{ $rules = $rules | append (printf `.language-dot[data-language=%q]{background:%s}` $lang .) }}{{ end }}{{ end }}
+  {{- partial "inline/vendor-css.html" (resources.FromString "css/repo-cards.css" (delimit $rules "")) }}
 {{- end }}

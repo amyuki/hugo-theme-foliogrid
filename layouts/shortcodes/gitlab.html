@@ -1,0 +1,5 @@
+{{- $api := print (.Get "baseURL" | default "https://gitlab.com/") "api/v4/projects/" (.Get "projectID") }}
+{{- with partial "functions/remote-json.html" (dict "url" $api "name" "gitlab" "pos" .Position) }}
+{{ partial "repo-card.html" (dict "id" (print "gitlab-" (partial "functions/uid.html" $)) "url" .web_url "api" $api "icon" "gitlab" "title" .name_with_namespace "description" .description
+  "stats" (slice (dict "icon" "star" "value" .star_count "field" "star_count") (dict "icon" "fork" "value" .forks_count "field" "forks_count"))) }}
+{{- end }}

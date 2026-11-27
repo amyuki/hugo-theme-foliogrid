@@ -1,0 +1,17 @@
+{{- /* tabs: group (tabs sharing a group switch together by label), default (label of the initially active tab) */ -}}
+{{- $_ := .Inner }}
+{{- $default := .Get "default" }}
+{{- $tabs := .Store.Get "tabs" }}
+{{- $active := 0 }}{{ range $i, $t := $tabs }}{{ if and $default (eq $t.label $default) }}{{ $active = $i }}{{ end }}{{ end }}
+<div class="tab__container not-prose"{{ with .Get "group" }} data-tab-group="{{ . }}"{{ end }}>
+  <div class="tab__nav flex flex-wrap border-b border-line" role="tablist">
+    {{- range $i, $t := $tabs }}
+    <button type="button" role="tab" aria-selected="{{ eq $i $active }}" data-tab-index="{{ $i }}" data-tab-label="{{ $t.label }}"
+      class="tab__button flex items-center gap-1.5 -mb-px px-4 py-3 border-b-2 border-transparent font-heading text-xs font-semibold uppercase tracking-wide text-muted hover:text-head [&.tab--active]:border-head [&.tab--active]:text-head{{ if eq $i $active }} tab--active{{ end }}">
+      {{- with $t.icon }}{{ partial "icon.html" . }}{{ end }}{{ $t.label }}</button>
+    {{- end }}
+  </div>
+  {{- range $i, $t := $tabs }}
+  <div role="tabpanel" data-tab-index="{{ $i }}" class="tab__panel hidden [&.tab--active]:block pt-5 [&>*+*]:mt-4{{ if eq $i $active }} tab--active{{ end }}">{{ $t.content }}</div>
+  {{- end }}
+</div>

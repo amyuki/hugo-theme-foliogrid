@@ -1,0 +1,22 @@
+{{- /* figure: src, alt, caption, href, target, class, figureClass, nozoom; default=true uses Hugo's built-in figure */ -}}
+{{- if .Get "default" }}{{ partial "hugo-embedded/shortcodes/figure-default.html" . }}{{ else -}}
+{{- $u := urls.Parse (.Get "src") }}
+{{- $cls := trim (print (cond (in (slice true "true") (.Get "nozoom")) "nozoom " "") (.Get "class")) " " }}
+{{- $res := "" }}
+{{- if not $u.IsAbs }}{{ $res = or (.Page.Resources.GetMatch $u.String) (resources.Get $u.String) }}{{ end }}
+<figure{{ with .Get "figureClass" }} class="{{ . }}"{{ end }}>
+  {{- with .Get "href" }}<a href="{{ . }}" target="{{ $.Get "target" | default "_blank" }}" class="inline-block">{{ end }}
+  {{- with $res }}
+    {{- if or site.Params.disableImageOptimization (eq .MediaType.SubType "svg") (lt .Width 800) }}
+    <img src="{{ .RelPermalink }}" alt="{{ $.Get "alt" }}"{{ with $cls }} class="{{ . }}"{{ end }} loading="lazy" decoding="async">
+    {{- else }}
+    <img src="{{ (.Resize "800x").RelPermalink }}" srcset="{{ (.Resize "800x").RelPermalink }} 800w, {{ (.Resize "1280x").RelPermalink }} 1280w" sizes="(min-width: 768px) 50vw, 65vw"
+      width="{{ .Width }}" height="{{ .Height }}" alt="{{ $.Get "alt" }}"{{ with $cls }} class="{{ . }}"{{ end }} loading="lazy" decoding="async" data-zoom-src="{{ .RelPermalink }}">
+    {{- end }}
+  {{- else }}
+    <img src="{{ $u.String }}" alt="{{ .Get "alt" }}"{{ with $cls }} class="{{ . }}"{{ end }} loading="lazy" decoding="async">
+  {{- end }}
+  {{- if .Get "href" }}</a>{{ end }}
+  {{- with .Get "caption" }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}
+</figure>
+{{- end -}}

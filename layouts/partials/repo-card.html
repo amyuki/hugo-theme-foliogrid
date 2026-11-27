@@ -1,0 +1,18 @@
+{{/* Repository card (github, gitlab, gitea, forgejo, codeberg, huggingface, ansible shortcodes).
+     dict: id, url, api (JSON URL refreshed in the browser; stat.field / description name its keys), icon (name) or svg, title, description, lang (text), dot (colour key, default lang), thumb, label, stats [{icon, value}], tags */}}
+<a id="{{ .id }}" href="{{ .url }}"{{ with .api }} data-repo-api="{{ . }}"{{ end }} target="_blank" rel="noopener" class="not-prose block border border-line bg-card hover:border-head transition-colors">
+  {{- with .thumb }}<img src="{{ . }}" alt="" loading="lazy" class="nozoom block w-full border-b border-line">{{ end }}
+  <div class="p-5">
+    <div class="flex items-center gap-2 text-head">
+      <span class="text-2xl">{{ with .svg }}<span class="icon">{{ . }}</span>{{ else }}{{ partial "icon.html" .icon }}{{ end }}</span>
+      <span class="font-title font-bold text-lg break-all">{{ .title }}</span>
+    </div>
+    {{- with .description | default "" | markdownify | plainify | htmlUnescape | strings.TrimSpace }}<p data-field="description" class="mt-2 text-sm text-body line-clamp-3">{{ truncate 300 . }}</p>{{ end }}
+    <div class="mt-3 fg-meta items-center gap-x-5">
+      {{- with .label }}{{ partial "badge.html" . }}{{ end }}
+      {{- with .lang }}<span class="flex items-center gap-1.5"><span class="language-dot size-2.5 rounded-full" data-language="{{ $.dot | default . }}"></span>{{ . }}</span>{{ end }}
+      {{- range .stats }}<span class="flex items-center gap-1">{{ partial "icon.html" .icon }}<span{{ with .field }} data-field="{{ . }}"{{ end }}>{{ if eq (printf "%T" .value) "float64" }}{{ lang.FormatNumberCustom 0 .value }}{{ else }}{{ .value }}{{ end }}</span></span>{{ end }}
+    </div>
+    {{- with .tags }}<div class="mt-3 flex flex-wrap gap-1.5">{{ range first 5 . }}{{ partial "badge.html" (dict "linkTitle" . "useSecondaryColor" true) }}{{ end }}</div>{{ end }}
+  </div>
+</a>

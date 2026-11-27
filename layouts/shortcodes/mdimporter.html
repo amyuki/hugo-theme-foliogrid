@@ -1,0 +1,5 @@
+{{- /* Render a remote Markdown file inline. Its front matter (--- YAML or +++ TOML) is dropped. */ -}}
+{{- $url := .Get "url" }}
+{{- with try (resources.GetRemote $url) }}{{ with .Value }}
+  {{- .Content | replaceRE `\A\s*(?s:(---|\+\+\+)\r?\n.*?\r?\n(---|\+\+\+))\s*` "" | $.Page.RenderString (dict "display" "block") }}
+{{- else }}{{ warnf "mdimporter shortcode: unable to fetch %q: %s" $url $.Position }}{{ end }}{{ end }}

@@ -1,0 +1,10 @@
+{{- /* Link card to another page: link (path), showSummary, compactSummary */ -}}
+{{- $link := print site.LanguagePrefix (.Get "link") }}
+{{- $target := .Page }}
+{{- if ne $link .Page.RelPermalink }}
+  {{- $target = "" }}{{ range hugo.Sites }}{{ with where .Pages "RelPermalink" $link }}{{ $target = index . 0 }}{{ end }}{{ end }}
+{{- end }}
+{{- with $target }}
+{{- $show := $.Get "showSummary" | default .Params.showSummary | default site.Params.list.showSummary }}
+<div class="not-prose">{{ partial "article-link/simple.html" (dict "page" . "boxed" true "excerpt" (cond (in (slice true "true") $show) (cond (in (slice true "true") ($.Get "compactSummary")) 120 240) 0)) }}</div>
+{{- else }}{{ warnf "article shortcode: no page at %q: %s" $link .Position }}{{ end }}

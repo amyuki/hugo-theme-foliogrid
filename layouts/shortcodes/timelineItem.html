@@ -1,0 +1,11 @@
+<li class="relative ps-10 pb-10 last:pb-0">
+  <span class="absolute -start-[17px] top-6 flex size-8 items-center justify-center bg-head text-bg">{{ partial "icon.html" (.Get "icon" | default "check") }}</span>
+  <div class="border border-line bg-card p-6 break-words">
+    <div class="flex items-start justify-between gap-4">
+      {{- with .Get "header" }}<h2 class="font-title text-xl">{{ . }}</h2>{{ end }}
+      {{- with .Get "badge" }}{{ partial "badge.html" . }}{{ end }}
+    </div>
+    {{- with .Get "subheader" }}<p class="mt-1 fg-meta">{{ . }}</p>{{ end }}
+    <div class="mt-4 text-body [&>*+*]:mt-3">{{ if in (slice true "true") (.Get "md") }}{{ .Inner | markdownify }}{{ else }}{{ .Inner }}{{ end }}</div>
+  </div>
+</li>

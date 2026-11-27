@@ -98,7 +98,7 @@
   .article-content ol { @apply list-decimal pl-6; }
   .article-content li + li { @apply mt-1; }
   .article-content blockquote { @apply border-l-[3px] border-head pl-5 italic text-head; }
-  .article-content img { @apply max-w-full h-auto mx-auto; }
+  :where(.article-content) img { @apply max-w-full h-auto mx-auto; }
   .article-content figure figcaption { @apply text-center text-sm text-muted mt-2; }
   .article-content :not(pre) > code { @apply px-1.5 py-0.5 bg-line rounded text-[0.9em]; }
   .article-content pre { @apply p-4 overflow-x-auto border border-line text-sm leading-relaxed; }
@@ -135,6 +135,35 @@
      so highlighting never changes text width or line wrapping. */
   .fg-toc li a { @apply block py-1.5 pl-[0.6rem] border-b border-line text-body hover:text-accent; }
   .fg-toc li a.active { @apply text-head; box-shadow: inset 3px 0 0 var(--c-head); text-shadow: 0.35px 0 0 currentColor; }
+
+  /* Shortcode blocks (.not-prose) opt out of article typography */
+  .article-content :is(a, ul, ol):is(.not-prose, .not-prose *) { text-decoration: none; list-style: none; padding-left: 0; }
+  .article-content :is(li, h1, h2, h3, h4, h5, h6):is(.not-prose *) { margin-top: 0; }
+  .article-content img:is(.not-prose, .not-prose *) { margin: 0; }
+  /* Captions start with a small up-pointing triangle */
+  :is(.article-content figcaption, .fg-lightbox figcaption):not(:empty)::before {
+    content: "▲"; margin-right: 0.4em; font-size: 0.75em; font-family: "Segoe UI Symbol", "Apple Symbols", sans-serif; vertical-align: 0.1em;
+  }
+  .article-content figcaption > p:only-child { display: inline; }
+
+  /* Gallery lightbox (main.js) */
+  .gallery img { cursor: zoom-in; }
+  .fg-lightbox { @apply fixed inset-0 z-[90] flex items-center justify-center bg-black/90 opacity-0 invisible transition-[opacity,visibility] duration-300; }
+  .fg-lightbox.open { @apply opacity-100 visible; }
+  .fg-lightbox figure { @apply flex flex-col items-center max-w-[92vw] scale-95 transition-transform duration-300; cursor: zoom-out; }
+  .fg-lightbox.open figure { @apply scale-100; }
+  .fg-lightbox img { @apply max-w-[92vw] max-h-[82vh] object-contain transition-opacity duration-200; }
+  .fg-lightbox img.is-loading { @apply opacity-0; }
+  .fg-lightbox figcaption { @apply mt-3 text-center text-sm text-white/80; }
+  .fg-lightbox :is(.fg-lb-prev, .fg-lb-next, .fg-lb-close) { @apply absolute flex items-center justify-center size-12 text-white/70 text-4xl hover:text-white transition-colors; }
+  .fg-lb-prev { @apply left-3 top-1/2 -translate-y-1/2; }
+  .fg-lb-next { @apply right-3 top-1/2 -translate-y-1/2; }
+  .fg-lb-close { @apply top-3 right-3 text-3xl!; }
+  .fg-lb-count { @apply absolute top-6 left-6 font-heading text-xs font-semibold tracking-widest text-white/70; }
+  @media (prefers-reduced-motion: reduce) { .fg-lightbox, .fg-lightbox figure, .fg-lightbox img { transition: none; } }
+
+  .fg-typeit::after { content: "|"; margin-left: 1px; animation: fg-blink 1s steps(1) infinite; }
+  @keyframes fg-blink { 50% { opacity: 0; } }
 
   /* Zen mode (article.showZenMode): hide the sidebar, centre a reading column */
   .zen-mode [data-sidebar] { display: none; }

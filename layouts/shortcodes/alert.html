@@ -1,0 +1,8 @@
+{{- /* alert: positional icon, or named icon / cardColor / iconColor / textColor */ -}}
+{{- $icon := "triangle-exclamation" }}{{ $card := "" }}{{ $ic := "" }}{{ $tc := "" }}
+{{- if .IsNamedParams }}{{ $icon = .Get "icon" | default $icon }}{{ $card = .Get "cardColor" }}{{ $ic = .Get "iconColor" }}{{ $tc = .Get "textColor" }}
+{{- else }}{{ $icon = .Get 0 | default $icon }}{{ end }}
+<div class="not-prose flex gap-4 px-5 py-4 border-l-4 border-head bg-line text-head"{{ with $card }} style="{{ printf "background-color: %s; border-color: %s" . . | safeCSS }}"{{ end }}>
+  <span class="flex items-center text-xl shrink-0"{{ with $ic }} style="{{ printf "color: %s" . | safeCSS }}"{{ end }}>{{ partial "icon.html" $icon }}</span>
+  <div class="min-w-0 [&_a]:underline [&_a]:underline-offset-2"{{ with $tc }} style="{{ printf "color: %s" . | safeCSS }}"{{ end }}>{{ .Inner | markdownify }}</div>
+</div>

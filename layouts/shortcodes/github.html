@@ -1,0 +1,7 @@
+{{- $repo := .Get "repo" }}
+{{- $api := print "https://api.github.com/repos/" $repo }}
+{{- with partial "functions/remote-json.html" (dict "url" $api "name" "github" "pos" .Position) }}
+{{ partial "repo-card.html" (dict "id" (print "github-" (partial "functions/uid.html" $)) "url" .html_url "api" $api "icon" "github" "title" .full_name "description" .description
+  "lang" .language "thumb" (cond (not (in (slice false "false") ($.Get "showThumbnail"))) (print "https://opengraph.githubassets.com/0/" $repo) "")
+  "stats" (slice (dict "icon" "star" "value" .stargazers_count "field" "stargazers_count") (dict "icon" "fork" "value" .forks "field" "forks"))) }}
+{{- end }}

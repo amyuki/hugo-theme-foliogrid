@@ -1,0 +1,3 @@
+{{- $id := print "chart-" (partial "functions/uid.html" .) }}
+<div class="chart not-prose"><canvas id="{{ $id }}"></canvas></div>
+<script>addEventListener("DOMContentLoaded", () => new Chart(document.getElementById("{{ $id }}"), { {{ .Inner | safeJS }} }));</script>

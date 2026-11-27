@@ -1,0 +1,4 @@
+{{/* Small label. Arg: text, or dict linkTitle, useSecondaryColor */}}
+{{- $t := . }}{{ $alt := false }}
+{{- if reflect.IsMap . }}{{ $t = .linkTitle }}{{ $alt = .useSecondaryColor }}{{ end }}
+<span class="inline-block px-2 py-0.5 border font-heading text-[11px] font-semibold uppercase tracking-wide leading-normal {{ if $alt }}border-accent text-accent{{ else }}border-head text-head{{ end }}">{{ $t }}</span>

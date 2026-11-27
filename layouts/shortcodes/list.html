@@ -1,0 +1,12 @@
+{{- /* Recent pages: limit, title, cardView, where + value (site.RegularPages filter). Skips the current page. */ -}}
+{{- $pages := site.RegularPages }}
+{{- with .Get "where" }}{{ $pages = where $pages . ($.Get "value") }}{{ end }}
+{{- $pages = first (.Get "limit" | default 1 | int) (where $pages "RelPermalink" "ne" .Page.RelPermalink) }}
+<div class="not-prose mt-16 mb-10">
+  {{ partial "section-header.html" (dict "title" (.Get "title" | default (i18n "shortcode.recent_articles" | emojify)) "header" "aligned") }}
+  {{- if in (slice true "true") (.Get "cardView") }}
+  <div class="grid gap-8 sm:grid-cols-2 md:grid-cols-3">{{ range $pages }}{{ partial "article-link/card.html" (dict "page" . "size" "sm" "excerpt" 0) }}{{ end }}</div>
+  {{- else }}
+  <div>{{ range $pages }}{{ partial "article-link/simple.html" (dict "page" . "size" "sm" "excerpt" 0) }}{{ end }}</div>
+  {{- end }}
+</div>

@@ -1,0 +1,33 @@
+{{- /* carousel: images="{pattern,pattern,https://…}" (page resources or URLs), aspectRatio "16-9", interval (ms, default 2000),
+     captions="{name.jpg:Caption,…}" */ -}}
+{{- $ar := split (.Get "aspectRatio" | default "16-9") "-" }}
+{{- $images := slice }}
+{{- range split (strings.Trim (.Get "images") "{}") "," }}{{ $k := strings.TrimSpace . }}
+  {{- if strings.HasPrefix $k "http" }}{{ with try (resources.GetRemote $k) }}{{ with .Value }}{{ $images = $images | append (dict "src" .RelPermalink "keys" (slice $k (path.Base $k))) }}{{ end }}{{ end }}
+  {{- else }}{{ range $.Page.Resources.Match $k }}{{ $images = $images | append (dict "src" .RelPermalink "keys" (slice .Name (path.Base .Name))) }}{{ end }}{{ end }}
+{{- end }}
+{{- $caps := dict }}
+{{- with .Get "captions" }}{{ range split (strings.Trim . "{}") "," }}{{ $kv := split . ":" }}{{ if ge (len $kv) 2 }}
+  {{- $caps = merge $caps (dict (strings.TrimSpace (index $kv 0)) (strings.TrimSpace (delimit (after 1 $kv) ":"))) }}{{ end }}{{ end }}{{ end }}
+<div class="not-prose" data-carousel data-interval="{{ .Get "interval" | default 2000 }}">
+  <div class="group relative overflow-hidden bg-line" style="{{ printf "aspect-ratio: %s / %s" (index $ar 0 | default "16") (index $ar 1 | default "9") | safeCSS }}">
+    {{- range $i, $img := $images }}
+    <img data-slide src="{{ .src }}" alt="{{ i18n "foliogrid.slide" (dict "n" (add $i 1)) }}" loading="{{ cond (eq $i 0) "eager" "lazy" }}"
+      class="nozoom absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-700 motion-reduce:transition-none [&.is-active]:opacity-100{{ if eq $i 0 }} is-active{{ end }}">
+    {{- end }}
+    {{- if gt (len $images) 1 }}
+    <button type="button" data-carousel-prev aria-label="{{ i18n "foliogrid.previous" }}" class="absolute inset-y-0 left-0 flex w-14 items-center justify-center text-white text-2xl opacity-0 group-hover:opacity-100 focus:opacity-100 bg-gradient-to-r from-black/40 transition-opacity">&lsaquo;</button>
+    <button type="button" data-carousel-next aria-label="{{ i18n "foliogrid.next" }}" class="absolute inset-y-0 right-0 flex w-14 items-center justify-center text-white text-2xl opacity-0 group-hover:opacity-100 focus:opacity-100 bg-gradient-to-l from-black/40 transition-opacity">&rsaquo;</button>
+    <div class="absolute inset-x-0 bottom-4 flex justify-center gap-1.5">
+      {{- range $i, $_ := $images }}<button type="button" data-carousel-dot aria-label="{{ i18n "foliogrid.slide" (dict "n" (add $i 1)) }}" class="h-[3px] w-8 bg-white/50 [&.is-active]:bg-white{{ if eq $i 0 }} is-active{{ end }}"></button>{{ end }}
+    </div>
+    {{- end }}
+  </div>
+  {{- if $caps }}
+  <div class="grid">
+    {{- range $i, $img := $images }}{{ $c := "" }}{{ range .keys }}{{ with index $caps . }}{{ $c = . }}{{ end }}{{ end }}
+    <figcaption data-caption class="[grid-area:1/1] mt-2 text-center text-sm text-muted invisible [&.is-active]:visible{{ if eq $i 0 }} is-active{{ end }}">{{ $c | markdownify }}</figcaption>
+    {{- end }}
+  </div>
+  {{- end }}
+</div>

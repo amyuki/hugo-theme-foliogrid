@@ -20,7 +20,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700&family=Montserrat:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap">
 {{ end }}
+{{- $zoom := and .IsPage (not site.Params.disableImageZoom) }}
 {{- $css := slice (resources.Get "css/compiled/main.css") }}
+{{- if not site.Params.disableImageZoom }}{{ $css = $css | append (resources.Get "lib/zoom/style.css") }}{{ end }}{{/* same bundle name on every page, so not per-page */}}
 {{- with resources.Get "css/custom.css" }}{{ $css = $css | append . }}{{ end }}
 {{- $css = $css | resources.Concat "css/main.bundle.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
@@ -29,7 +31,7 @@
   {{- $fuse := resources.Get "lib/fuse/fuse.min.cjs" }}
   {{- $js = $js | append (resources.FromString "lib/fuse/fuse.js" (replace $fuse.Content "module.exports=" "window.Fuse=")) }}
 {{- end }}
-{{- if and .IsPage (not site.Params.disableImageZoom) }}
+{{- if $zoom }}
   {{- with resources.Get "lib/zoom/zoom.min.umd.js" | fingerprint }}<script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>{{ end }}
 {{- end }}
 {{- $js = $js | append (resources.Get "js/main.js") | resources.Concat "js/main.bundle.js" | minify | fingerprint }}

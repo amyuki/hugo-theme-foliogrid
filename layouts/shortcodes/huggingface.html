@@ -1,0 +1,10 @@
+{{- $m := .Get "model" }}{{ $d := .Get "dataset" }}
+{{- $api := cond (ne $m "") (print "https://huggingface.co/api/models/" $m) (print "https://huggingface.co/api/datasets/" $d) }}
+{{- $link := cond (ne $m "") (print "https://huggingface.co/" $m) (print "https://huggingface.co/datasets/" $d) }}
+{{- with partial "functions/remote-json.html" (dict "url" $api "name" "huggingface" "pos" .Position) }}
+{{- $kind := cond (ne $m "") (.pipeline_tag | default "model") (index (.task_categories | default (slice "dataset")) 0) }}
+{{ partial "repo-card.html" (dict "id" (print "huggingface-" (partial "functions/uid.html" $)) "url" $link "api" $api "icon" "huggingface" "title" .id
+  "description" (.description | default "" | replaceRE `Dataset Card for .+\s+Dataset Summary\s+` "")
+  "lang" $kind "dot" (cond (ne $m "") "model" "default")
+  "stats" (slice (dict "icon" "heart-empty" "value" (.likes | default 0) "field" "likes") (dict "icon" "download" "value" (.downloads | default 0) "field" "downloads"))) }}
+{{- end }}
