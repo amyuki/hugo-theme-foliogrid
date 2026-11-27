@@ -7,7 +7,7 @@
   {{- range . }}{{ with index $links . }}
     {{- $href := cond (eq .icon "mastodon") (printf .url (replace $u "+" "%20") (replace $t "+" "%20")) (printf .url $u $t) }}
   <a href="{{ $href | safeURL }}" target="_blank" rel="noopener noreferrer" title="{{ i18n .title }}" aria-label="{{ i18n .title }}"
-     class="inline-flex items-center justify-center size-10 border border-line text-head hover:bg-head hover:text-bg">{{ partial "icon.html" .icon }}</a>
+     class="inline-flex items-center justify-center size-10 border border-line text-head hover:bg-head hover:border-head hover:text-bg">{{ partial "icon.html" .icon }}</a>
   {{- end }}{{ end }}
 </section>
 {{- end }}

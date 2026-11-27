@@ -1,8 +1,8 @@
-{{/* Term list with counts. taxonomy (default tags), limit */}}
+{{/* Term list with counts. taxonomy (default tags), title (default "Popular Tags" for tags, else the taxonomy page title), limit */}}
 {{- $tax := .taxonomy | default "tags" }}
 {{- with index site.Taxonomies $tax }}
 <section>
-  {{ partial "section-header.html" (dict "title" ($.title | default (i18n "foliogrid.popular")) "header" "modern aligned") }}
+  {{ partial "section-header.html" (dict "title" ($.title | default (cond (eq $tax "tags") (i18n "foliogrid.popular") (site.GetPage (printf "/%s" $tax)).Title)) "header" "modern aligned") }}
   <ul class="font-heading text-sm">
     {{- range first ($.limit | default 10) .ByCount }}
     <li class="flex justify-between py-2 border-b border-line"><a href="{{ .Page.RelPermalink }}" class="text-head hover:text-accent">{{ .Page.LinkTitle }}</a><span class="text-muted">{{ .Count }}</span></li>

@@ -12,7 +12,7 @@
   <button type="button" data-drawer-close class="{{ if $big }}fixed top-5 right-6{{ else if eq $style "dropdown" }}absolute top-3 right-3{{ else }}mb-8{{ end }} text-2xl text-head hover:text-accent" aria-label="{{ i18n "nav.close_menu" }}">{{ partial "icon.html" "xmark" }}</button>
   <nav class="flex flex-col font-heading font-semibold uppercase {{ if $big }}mx-auto max-w-md text-center text-lg{{ else }}text-sm{{ end }} {{ if eq $style "dropdown" }}mt-6{{ end }}" aria-label="{{ i18n "nav.mobile_menu" }}">
     {{- range site.Menus.main }}
-      <a href="{{ .URL }}" class="py-3 border-b border-line text-head hover:text-accent">{{ .Name }}</a>
+      {{- if .URL }}<a href="{{ .URL }}" class="py-3 border-b border-line text-head hover:text-accent">{{ .Name }}</a>{{ else }}<span class="py-3 border-b border-line text-head">{{ .Name }}</span>{{ end }}
       {{- range .Children }}<a href="{{ .URL }}" class="py-2 {{ if not $big }}pl-4{{ end }} border-b border-line text-body normal-case hover:text-accent">{{ .Name }}</a>{{ end }}
     {{- end }}
     {{- range site.Menus.subnavigation }}<a href="{{ .URL }}" class="py-2 border-b border-line text-muted normal-case text-xs hover:text-accent">{{ .Name }}</a>{{ end }}

@@ -55,6 +55,9 @@
   body { @apply bg-bg text-body font-body leading-relaxed antialiased; }
   h1, h2, h3, h4, h5, h6 { @apply font-heading font-bold text-head leading-snug; }
   a { @apply transition-colors; }
+  /* Links that invert on hover (dark fill, light text) swap instantly: a cross-fade passes through
+     grey-on-grey halfway and the label seems to flicker */
+  a[class*="hover:bg-head"] { transition: none; }
   .icon { display: inline-flex; vertical-align: middle; }
   .icon svg { height: 1em; width: 1em; fill: currentColor; }
 }
@@ -69,7 +72,7 @@
   .fg-title.modern::before, .fg-title.modern::after { @apply h-[3px] bg-head; }
   .fg-title.modern .t { @apply px-4 bg-head text-bg; }
   .fg-title.modern a.t:hover { @apply bg-accent text-bg; }
-  .fg-title.boxed .t { @apply px-4 border-[3px] border-head; }
+  .fg-title.boxed .t { @apply px-4 border-[3px] border-current; }
 
   /* Post card typography */
   .fg-cat { @apply font-heading font-semibold text-xs uppercase tracking-wide text-accent; }

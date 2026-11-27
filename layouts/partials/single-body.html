@@ -33,7 +33,7 @@
       {{- if and (eq $tax "tags") (not $showTags) }}{{ continue }}{{ end }}
       {{- if and (eq $tax "categories") (not $showCats) }}{{ continue }}{{ end }}
       {{- range $p.GetTerms $tax }}
-      <a href="{{ .RelPermalink }}" class="px-3 py-1 border border-line font-heading font-medium text-xs text-head hover:bg-head hover:text-bg">{{ if eq $tax "tags" }}#{{ end }}{{ .LinkTitle }}</a>
+      <a href="{{ .RelPermalink }}" class="px-3 py-1 border border-line font-heading font-medium text-xs text-head hover:bg-head hover:border-head hover:text-bg">{{ if eq $tax "tags" }}#{{ end }}{{ .LinkTitle }}</a>
       {{- end }}
     {{- end }}
   </div>

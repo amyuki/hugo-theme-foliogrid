@@ -4,7 +4,7 @@
   {{ partial "section-header.html" (dict "title" ($.title | default (site.GetPage (printf "/%s" $tax)).Title) "header" "modern aligned") }}
   <div class="flex flex-wrap gap-2">
     {{- range first ($.limit | default 30) .ByCount }}
-    <a href="{{ .Page.RelPermalink }}" class="px-3 py-1 border border-line font-heading font-medium text-xs text-head hover:bg-head hover:text-bg">{{ .Page.LinkTitle }}</a>
+    <a href="{{ .Page.RelPermalink }}" class="px-3 py-1 border border-line font-heading font-medium text-xs text-head hover:bg-head hover:border-head hover:text-bg">{{ .Page.LinkTitle }}</a>
     {{- end }}
   </div>
 </section>

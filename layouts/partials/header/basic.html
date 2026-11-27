@@ -17,9 +17,13 @@
     {{- range site.Menus.main }}
       {{- $active := and site.Params.highlightCurrentMenuArea (or ($page.IsMenuCurrent "main" .) ($page.HasMenuCurrent "main" .)) }}
       <div class="group relative flex">
-        <a href="{{ .URL }}"{{ if strings.HasPrefix .URL "http" }} target="_blank" rel="noopener"{{ end }} class="flex items-center gap-1 px-4 {{ if $active }}text-accent{{ else }}text-head hover:text-accent{{ end }}"{{ if .HasChildren }} aria-haspopup="true"{{ end }}>
-          {{- with .Pre }}{{ partial "icon.html" . }}{{ end }}{{ .Name }}{{ if .HasChildren }}<span class="text-[10px]">{{ partial "icon.html" "chevron-down" }}</span>{{ end -}}
-        </a>
+        {{- $cls := printf "flex items-center gap-1 px-4 %s" (cond $active "text-accent" "text-head hover:text-accent") }}
+        {{- $label := partial "inline/menu-label.html" . }}
+        {{- if .URL }}
+        <a href="{{ .URL }}"{{ if strings.HasPrefix .URL "http" }} target="_blank" rel="noopener"{{ end }} class="{{ $cls }}"{{ if .HasChildren }} aria-haspopup="true"{{ end }}>{{ $label }}</a>
+        {{- else }}{{/* a dropdown parent with no page of its own */}}
+        <button type="button" class="{{ $cls }} font-semibold uppercase cursor-pointer" aria-haspopup="true">{{ $label }}</button>
+        {{- end }}
         {{- if .HasChildren }}
         <div class="absolute left-0 top-full hidden group-hover:block group-focus-within:block min-w-52 py-2 bg-bg border border-line shadow-[0_8px_32px_rgba(0,0,0,0.12)] normal-case">
           {{- range .Children }}<a href="{{ .URL }}" class="block px-5 py-2 text-head hover:text-accent">{{ .Name }}</a>{{ end }}
@@ -45,3 +49,6 @@
     {{- end }}
   </div>
 </div>
+{{- define "partials/inline/menu-label.html" }}
+  {{- with .Pre }}{{ partial "icon.html" . }}{{ end }}{{ .Name }}{{ if .HasChildren }}<span class="text-[10px]">{{ partial "icon.html" "chevron-down" }}</span>{{ end -}}
+{{- end }}
