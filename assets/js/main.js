@@ -176,7 +176,7 @@
   }
 
   // Image zoom (medium-zoom, unless params.disableImageZoom)
-  if (window.mediumZoom) mediumZoom($$(".article-content img:not(.nozoom, .gallery img)"), { margin: 24, background: "rgba(0,0,0,0.85)" });
+  if (window.mediumZoom) mediumZoom($$(".article-content img:not(.nozoom, .gallery img, .fg-pic img)"), { margin: 24, background: "rgba(0,0,0,0.85)" });
 })();
 
 // ---- Shortcodes (M5) ----
