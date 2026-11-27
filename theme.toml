@@ -1,0 +1,7 @@
+name = "Foliogrid"
+license = "MIT"
+licenselink = "https://github.com/amyuki/hugo-theme-foliogrid/blob/main/LICENSE"
+description = "A minimalist, grid-based magazine and editorial theme for Hugo, crafted for clarity, speed, and structured storytelling."
+tags = ["blog", "magazine", "news", "tailwind", "dark mode", "multilingual", "search", "minimalist", "grid-layout"]
+features = ["dark mode", "search", "i18n", "magazine homepage"]
+min_version = "0.146.0"

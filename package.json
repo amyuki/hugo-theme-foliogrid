@@ -1,0 +1,15 @@
+{
+  "name": "hugo-theme-foliogrid",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A minimalist, grid-based magazine and editorial theme for Hugo, crafted for clarity, speed, and structured storytelling.",
+  "scripts": {
+    "build": "tailwindcss -i assets/css/main.css -o assets/css/compiled/main.css --minify",
+    "dev": "tailwindcss -i assets/css/main.css -o assets/css/compiled/main.css --watch"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}
