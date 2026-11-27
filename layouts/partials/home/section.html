@@ -1,0 +1,14 @@
+{{/* One homepage block: band wrapper + container + title + block body. dict: c (section config), nested (bool) */}}
+{{- $c := .c }}
+{{- $tpl := printf "home/sections/%s.html" $c.type }}
+{{- if not (templates.Exists (printf "partials/%s" $tpl)) }}{{ errorf "foliogrid: unknown homepage section type %q" $c.type }}{{ end }}
+{{- $pages := cond (in (slice "columns" "banners") $c.type) slice (partial "functions/select-pages.html" (merge (dict "posts" (index (dict "list" 4 "list-2" 4 "list-reverse" 2) $c.type | default 3)) $c)) }}
+{{- $band := $c.band }}
+{{- $body := partial $tpl (dict "c" $c "pages" $pages) }}
+{{- if .nested }}
+  <section class="mb-12 last:mb-0">{{ partial "section-header.html" $c }}{{ $body }}</section>
+{{- else }}
+  <section class="{{ with $band }}{{ if eq . "dark" }}band-dark bg-bg text-body{{ else }}bg-[rgba(136,136,136,0.1)]{{ end }} py-14{{ end }} mb-12 last:mb-0">
+    <div class="mx-auto max-w-site px-6">{{ partial "section-header.html" $c }}{{ $body }}</div>
+  </section>
+{{- end }}

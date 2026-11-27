@@ -1,0 +1,12 @@
+{{/* Grid overlay card: text over image with bottom gradient. dict: page, ratio, size */}}
+{{- $p := .page }}
+{{- $ratio := .ratio | default "3/4" }}
+{{- $img := partial "functions/card-image.html" $p }}
+<article class="group relative overflow-hidden bg-head" style="{{ printf "aspect-ratio: %s" ($ratio) | safeCSS }}">
+  {{- with $img }}<img src="{{ . }}" alt="" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">{{ end }}
+  <div class="band-dark absolute inset-x-0 bottom-0 px-4 pt-16 pb-8 bg-linear-to-t from-black/80 to-transparent">
+    {{ partial "article-meta/kicker.html" $p }}
+    <h3 class="fg-post-title text-xl mt-1"><a href="{{ $p.RelPermalink }}" class="after:absolute after:inset-0">{{ $p.Title }}</a></h3>
+    <div class="mt-2">{{ partial "article-meta/basic.html" (dict "context" $p "scope" "list") }}</div>
+  </div>
+</article>

@@ -1,0 +1,14 @@
+{{- $pg := .Paginator }}
+{{- if gt $pg.TotalPages 1 }}
+{{- $btn := "min-w-10 h-10 px-3 inline-flex items-center justify-center border border-line" }}
+<nav class="mt-12 flex flex-wrap justify-center gap-2 font-heading font-semibold text-sm" aria-label="Pagination">
+  {{- with $pg.Prev }}<a href="{{ .URL }}" class="{{ $btn }} text-head hover:bg-head hover:text-bg" rel="prev">‹</a>{{ end }}
+  {{- range $pg.Pagers }}
+    {{- $d := math.Abs (sub .PageNumber $pg.PageNumber) }}
+    {{- if eq .PageNumber $pg.PageNumber }}<span class="{{ $btn }} bg-head text-bg" aria-current="page">{{ .PageNumber }}</span>
+    {{- else if or (eq .PageNumber 1) (eq .PageNumber $pg.TotalPages) (le $d 2) }}<a href="{{ .URL }}" class="{{ $btn }} text-head hover:bg-head hover:text-bg">{{ .PageNumber }}</a>
+    {{- else if eq $d 3 }}<span class="{{ $btn }} border-transparent text-muted">…</span>{{ end }}
+  {{- end }}
+  {{- with $pg.Next }}<a href="{{ .URL }}" class="{{ $btn }} text-head hover:bg-head hover:text-bg" rel="next">›</a>{{ end }}
+</nav>
+{{- end }}

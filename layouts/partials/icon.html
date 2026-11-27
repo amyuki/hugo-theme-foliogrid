@@ -1,0 +1,3 @@
+{{- with resources.Get (print "icons/" . ".svg") -}}
+<span class="icon" aria-hidden="true">{{ .Content | safeHTML }}</span>
+{{- end -}}

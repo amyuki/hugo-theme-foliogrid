@@ -1,0 +1,17 @@
+{{/* Foliogrid list-reverse: big picture/text rows alternating sides, diamond notch on the seam */}}
+<div class="flex flex-col gap-10 md:gap-0">
+  {{- range .pages }}
+  {{- $p := . }}{{ $img := partial "functions/card-image.html" . }}
+  <article class="group/row flex flex-col md:flex-row md:even:flex-row-reverse md:items-center">
+    {{- with $img }}<a href="{{ $p.RelPermalink }}" class="fg-pic md:w-1/2 aspect-video"><img src="{{ . }}" alt="" loading="lazy" decoding="async"></a>{{ end }}
+    <div class="relative flex-1 pt-6 md:p-10 md:group-even/row:pl-0 md:group-odd/row:pr-0
+                md:before:absolute md:before:top-1/2 md:before:-mt-4 md:before:size-8 md:before:rotate-45 md:before:bg-bg
+                md:group-odd/row:before:-left-4 md:group-even/row:before:-right-4">
+      {{ partial "article-meta/kicker.html" . }}
+      <h3 class="fg-post-title text-2xl mt-1"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+      <div class="mt-3">{{ partial "article-meta/basic.html" (dict "context" . "scope" "list") }}</div>
+      {{ partial "article-link/excerpt.html" (dict "page" . "n" ($.c.excerpt | default 120)) }}
+    </div>
+  </article>
+  {{- end }}
+</div>

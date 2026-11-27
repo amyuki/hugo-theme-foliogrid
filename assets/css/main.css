@@ -1,0 +1,111 @@
+@import "tailwindcss";
+@source "../../layouts";
+@source "../js";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens: Foliogrid "News Magazine" palette, swappable per scope (.band-dark) */
+:root {
+  --c-bg: #ffffff;
+  --c-head: #050505;
+  --c-body: #444444;
+  --c-muted: #888888;
+  --c-accent: #777777;
+  --c-btn: #050505;
+  --c-line: rgba(128, 128, 128, 0.15);
+  --c-card: #ffffff;
+}
+.dark,
+.band-dark {
+  --c-bg: #161616;
+  --c-head: #ffffff;
+  --c-body: #dddddd;
+  --c-muted: #888888;
+  --c-accent: #888888;
+  --c-btn: #333333;
+  --c-line: rgba(128, 128, 128, 0.25);
+  --c-card: #111111;
+}
+.band-dark { --c-bg: #050505; }
+
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-head: var(--c-head);
+  --color-body: var(--c-body);
+  --color-muted: var(--c-muted);
+  --color-accent: var(--c-accent);
+  --color-btn: var(--c-btn);
+  --color-line: var(--c-line);
+  --color-card: var(--c-card);
+}
+@theme {
+  --font-heading: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-title: "Archivo", "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Roboto", ui-sans-serif, system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --container-site: 1140px;
+}
+
+@layer base {
+  html { font-size: 15px; scroll-padding-top: 100px; }
+  body { @apply bg-bg text-body font-body leading-relaxed antialiased; }
+  h1, h2, h3, h4, h5, h6 { @apply font-heading font-bold text-head leading-snug; }
+  a { @apply transition-colors; }
+  .icon { display: inline-flex; vertical-align: middle; }
+  .icon svg { height: 1em; width: 1em; fill: currentColor; }
+}
+
+@layer components {
+  /* Section title, Foliogrid style: text with a rule on both sides or only after (aligned) */
+  .fg-title { @apply flex items-center gap-4 mb-8 font-heading font-bold text-lg; }
+  .fg-title::before, .fg-title::after { content: ""; @apply flex-1 h-px bg-line; }
+  .fg-title.aligned::before { display: none; }
+  .fg-title .t { @apply py-1 text-head; }
+  .fg-title a.t:hover { @apply text-accent; }
+  .fg-title.modern::before, .fg-title.modern::after { @apply h-[3px] bg-head; }
+  .fg-title.modern .t { @apply px-4 bg-head text-bg; }
+  .fg-title.modern a.t:hover { @apply bg-accent text-bg; }
+  .fg-title.boxed .t { @apply px-4 border-[3px] border-head; }
+
+  /* Post card typography */
+  .fg-cat { @apply font-heading font-semibold text-xs uppercase tracking-wide text-accent; }
+  .fg-cat a:hover { @apply text-head; }
+  .fg-post-title { @apply font-title font-bold leading-[1.4] text-head; }
+  .fg-post-title a:hover { @apply text-accent; }
+  .fg-meta { @apply font-heading font-medium text-xs text-muted flex flex-wrap gap-x-3 gap-y-1; }
+  .fg-meta a { @apply text-head hover:text-accent; }
+  .fg-excerpt { @apply text-muted text-sm mt-2; }
+  .fg-pic { @apply relative block overflow-hidden bg-line; }
+  .fg-pic img { @apply absolute inset-0 w-full h-full object-cover transition-transform duration-500; }
+  .fg-pic:hover img { @apply scale-105; }
+
+  /* List reverse: picture/text alternate, with a diamond notch on the seam */
+  .fg-reverse > article:nth-child(even) { @apply md:flex-row-reverse; }
+  .fg-reverse .fg-notch::before {
+    content: ""; @apply hidden md:block absolute top-1/2 -mt-4 -left-4 size-8 rotate-45 bg-bg z-10;
+  }
+  .fg-reverse > article:nth-child(even) .fg-notch::before { @apply left-auto -right-4; }
+
+  /* Article body (Blowfish puts content in .article-content too) */
+  .article-content { @apply text-base leading-[1.9] text-body; }
+  .article-content > * + * { @apply mt-5; }
+  .article-content h2 { @apply text-2xl mt-10; }
+  .article-content h3 { @apply text-xl mt-8; }
+  .article-content h4 { @apply text-lg mt-6; }
+  .article-content a { @apply text-head underline decoration-accent underline-offset-4 hover:text-accent; }
+  .article-content ul { @apply list-disc pl-6; }
+  .article-content ol { @apply list-decimal pl-6; }
+  .article-content li + li { @apply mt-1; }
+  .article-content blockquote { @apply border-l-[3px] border-head pl-5 italic text-head; }
+  .article-content img { @apply max-w-full h-auto mx-auto; }
+  .article-content figure figcaption { @apply text-center text-sm text-muted mt-2; }
+  .article-content :not(pre) > code { @apply px-1.5 py-0.5 bg-line rounded text-[0.9em]; }
+  .article-content pre { @apply p-4 overflow-x-auto rounded text-sm leading-relaxed; }
+  .article-content table { @apply w-full text-sm border-collapse; }
+  .article-content th, .article-content td { @apply border border-line px-3 py-2 text-left; }
+  .article-content hr { @apply border-line my-10; }
+
+  /* Drawer & search overlay toggled by main.js */
+  [data-drawer] { @apply invisible -translate-x-full transition duration-300; }
+  .drawer-open [data-drawer] { @apply visible translate-x-0; }
+  .drawer-open [data-drawer-backdrop] { @apply visible opacity-100; }
+}

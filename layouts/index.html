@@ -1,0 +1,5 @@
+{{ define "main" }}
+  {{- $layout := site.Params.homepage.layout | default "magazine" }}
+  {{- if not (templates.Exists (printf "partials/home/%s.html" $layout)) }}{{ $layout = "magazine" }}{{ end }}
+  {{- partial (printf "home/%s.html" $layout) . }}
+{{ end }}

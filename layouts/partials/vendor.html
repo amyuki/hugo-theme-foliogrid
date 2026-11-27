@@ -1,0 +1,9 @@
+{{/* Per-page third-party libs (Blowfish name). KaTeX when the page uses the katex shortcode. */}}
+{{- if .HasShortcode "katex" }}
+  {{- $css := resources.Get "lib/katex/katex.min.css" | fingerprint }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+  {{- $init := resources.FromString "js/katex-init.js" `document.addEventListener("DOMContentLoaded",function(){renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"\[",right:"\]",display:true},{left:"\(",right:"\)",display:false}]})});` }}
+  {{- $js := slice (resources.Get "lib/katex/katex.min.js") (resources.Get "lib/katex/auto-render.min.js") $init | resources.Concat "js/katex.bundle.js" | fingerprint }}
+  <script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+  {{- range resources.Match "lib/katex/fonts/*" }}{{/* publish fonts next to katex.min.css */}}{{ $_ := .RelPermalink }}{{ end }}
+{{- end }}

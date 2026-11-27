@@ -1,0 +1,10 @@
+{{/* Image tiles. c.items = [{image, title, subtitle, url}] */}}
+<div class="grid gap-6 grid-cols-2 lg:grid-cols-4">
+  {{- range .c.items }}
+  <a href="{{ .url | default "#" | relLangURL }}" class="group relative flex flex-col justify-center items-center text-center p-6 overflow-hidden bg-head" style="{{ printf "aspect-ratio: %s" ($.c.ratio | default "3/4") | safeCSS }}">
+    {{- with .image }}<img src="{{ . | relURL }}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-70 transition duration-500 group-hover:scale-105 group-hover:opacity-50">{{ end }}
+    <span class="relative font-heading font-semibold text-xs uppercase tracking-widest text-white/80">{{ .subtitle }}</span>
+    <span class="relative mt-1 font-heading font-bold text-xl text-white">{{ .title }}</span>
+  </a>
+  {{- end }}
+</div>

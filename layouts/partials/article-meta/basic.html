@@ -1,0 +1,9 @@
+{{/* Blowfish signature: dict "context" page "scope" "list|single". Foliogrid meta line: By author · date · reading time */}}
+{{- $p := .context | default . }}
+{{- $art := site.Params.article | default dict }}
+{{- $author := site.Language.Params.author | default site.Params.author }}
+<div class="fg-meta">
+  {{- if and (ne $art.showAuthor false) $author.name }}<span><i class="not-italic opacity-70">{{ i18n "foliogrid.by" }}</i> <span class="text-head">{{ $author.name }}</span></span>{{ end }}
+  {{- if ne $art.showDate false }}<time datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date | time.Format (site.Language.Params.dateFormat | default ":date_long") }}</time>{{ end }}
+  {{- if ne $art.showReadingTime false }}<span>{{ i18n "article.reading_time" $p.ReadingTime }}</span>{{ end }}
+</div>

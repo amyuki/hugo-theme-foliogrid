@@ -1,0 +1,3 @@
+{{- $n := .n | default 90 }}{{ if gt $n 0 }}
+<p class="fg-excerpt">{{ .page.Description | default (.page.Summary | plainify) | htmlUnescape | truncate $n }}</p>
+{{- end }}

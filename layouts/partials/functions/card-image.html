@@ -1,0 +1,15 @@
+{{/* Image URL for cards/heros: bundle resource feature* → front matter featureimage → params.defaultFeaturedImage.
+     Local raster images found in assets (or static mounted as assets) are resized to 1200px webp. "" if none. */}}
+{{- $res := .Resources.GetMatch "*feature*" }}
+{{- $url := "" }}
+{{- if not $res }}
+  {{- $src := partial "functions/feature-image.html" . | default site.Params.defaultFeaturedImage }}
+  {{- with $src }}
+    {{- $url = . | relURL }}
+    {{- if not (strings.Contains . "://") }}{{ $res = resources.Get (strings.TrimPrefix "/" .) }}{{ end }}
+  {{- end }}
+{{- end }}
+{{- with $res }}
+  {{- if and (in (slice "jpeg" "png" "webp") .MediaType.SubType) (gt .Width 1200) }}{{ $url = (.Resize "1200x webp").RelPermalink }}{{ else }}{{ $url = .RelPermalink }}{{ end }}
+{{- end }}
+{{- return $url }}

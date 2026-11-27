@@ -1,0 +1,19 @@
+{{/* Pick posts for a block. Input: dict with optional tags/categories/series (lists), posts, offset.
+     No taxonomy filter → latest pages from mainSections. */}}
+{{- $cfg := . }}
+{{- $sel := slice }}
+{{- $filtered := false }}
+{{- range $tax := slice "tags" "categories" "series" }}
+  {{- with index $cfg $tax }}
+    {{- $terms := . }}
+    {{- $filtered = true }}
+    {{- with index site.Taxonomies $tax }}
+      {{- $t := . }}
+      {{- range $terms }}{{ with $t.Get . }}{{ $sel = $sel | union .Pages }}{{ end }}{{ end }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- if not $filtered }}{{ $sel = where site.RegularPages "Section" "in" site.MainSections }}{{ end }}
+{{- $sel = sort $sel "Date" "desc" }}
+{{- with $cfg.offset }}{{ $sel = after . $sel }}{{ end }}
+{{- return first ($cfg.posts | default 3) $sel }}

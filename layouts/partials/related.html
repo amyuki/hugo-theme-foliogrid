@@ -1,0 +1,12 @@
+{{/* Foliogrid related: 2 columns, no thumbnails. Blowfish params: article.showRelatedContent, relatedContentLimit */}}
+{{- $art := site.Params.article | default dict }}
+{{- if ne $art.showRelatedContent false }}
+{{- with first ($art.relatedContentLimit | default 4) (site.RegularPages.Related .) }}
+<section class="mt-16">
+  {{ partial "section-header.html" (dict "title" (i18n "article.related_articles") "header" "modern aligned") }}
+  <div class="grid gap-x-10 sm:grid-cols-2 sm:[&>article:nth-child(2)]:pt-0">
+    {{- range . }}{{ partial "article-link/simple.html" (dict "page" . "ratio" "none" "size" "sm") }}{{ end }}
+  </div>
+</section>
+{{- end }}
+{{- end }}

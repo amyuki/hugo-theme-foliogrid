@@ -1,0 +1,13 @@
+{{/* Foliogrid "News Magazine" homepage: a stack of configurable blocks (params.homepage.sections) */}}
+{{- $sections := site.Params.homepage.sections }}
+{{- if not $sections }}
+  {{- $sections = slice
+      (dict "type" "grid-boxed-3" "header" "none")
+      (dict "type" "columns"
+        "main" (slice (dict "type" "list-reverse" "posts" 2 "offset" 3 "title" (i18n "foliogrid.featured")) (dict "type" "list-2" "posts" 4 "offset" 5 "ratio" "none"))
+        "side" (slice (dict "type" "list" "posts" 5 "offset" 9 "ratio" "none" "title" (i18n "foliogrid.latest"))))
+      (dict "type" "grid-overlay-3" "offset" 14 "band" "light" "header" "boxed" "title" (i18n "foliogrid.more")) }}
+{{- end }}
+<div class="py-12">
+  {{- range $sections }}{{ partial "home/section.html" (dict "c" . "nested" false) }}{{ end }}
+</div>

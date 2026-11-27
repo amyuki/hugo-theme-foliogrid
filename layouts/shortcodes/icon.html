@@ -1,0 +1,3 @@
+{{- with resources.Get (printf "icons/%s.svg" (.Get 0)) -}}
+<span class="icon align-text-bottom">{{ strings.Replace .Content "\n" "" | safeHTML }}</span>
+{{- else -}}{{ errorf "icon shortcode: icons/%s.svg not found: %s" (.Get 0) .Position }}{{- end -}}

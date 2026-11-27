@@ -1,0 +1,6 @@
+{{/* Main column + Foliogrid sidebar (left by default: params.sidebar.position = "left"|"right"|"none"). dict: page, body */}}
+{{- $pos := site.Params.sidebar.position | default "left" }}
+<div class="mx-auto max-w-site px-6 py-12 flex flex-col {{ if eq $pos "left" }}lg:flex-row-reverse{{ else }}lg:flex-row{{ end }} gap-12">
+  <div class="flex-1 min-w-0">{{ .body }}</div>
+  {{- if ne $pos "none" }}<div class="lg:w-[300px] shrink-0">{{ partial "sidebar.html" .page }}</div>{{ end }}
+</div>

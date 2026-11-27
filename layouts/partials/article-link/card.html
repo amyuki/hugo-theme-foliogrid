@@ -1,0 +1,17 @@
+{{/* Grid card. dict: page, ratio ("16/9"|"3/4"|"none"), style ("plain"|"boxed"), size ("sm"|"md"|"lg"), excerpt (chars, 0 = hide) */}}
+{{- $p := .page }}
+{{- $ratio := .ratio | default "16/9" }}
+{{- $img := cond (eq $ratio "none") "" (partial "functions/card-image.html" $p) }}
+{{- $boxed := eq .style "boxed" }}
+{{- $size := index (dict "sm" "text-base" "md" "text-xl" "lg" "text-2xl") (.size | default "md") }}
+<article class="flex flex-col {{ if $boxed }}bg-card shadow-[0_0_32px_rgba(128,128,128,0.15)]{{ end }}">
+  {{- with $img }}
+  <a href="{{ $p.RelPermalink }}" class="fg-pic" style="{{ printf "aspect-ratio: %s" ($ratio) | safeCSS }}"><img src="{{ . }}" alt="{{ $p.Title }}" loading="lazy" decoding="async"></a>
+  {{- end }}
+  <div class="{{ if $boxed }}p-6{{ else if $img }}pt-4{{ end }}">
+    {{ partial "article-meta/kicker.html" $p }}
+    <h3 class="fg-post-title {{ $size }} mt-1"><a href="{{ $p.RelPermalink }}">{{ $p.Title }}</a></h3>
+    <div class="mt-2">{{ partial "article-meta/basic.html" (dict "context" $p "scope" "list") }}</div>
+    {{ partial "article-link/excerpt.html" (dict "page" $p "n" .excerpt) }}
+  </div>
+</article>

@@ -1,0 +1,12 @@
+{{ define "main" }}
+<div class="mx-auto max-w-site px-6 py-12">
+  <h1 class="text-4xl text-center mb-10">{{ .Title }}</h1>
+  <div class="flex flex-wrap justify-center gap-3">
+    {{- range .Data.Terms.ByCount }}
+    <a href="{{ .Page.RelPermalink }}" class="px-4 py-2 border border-line font-heading font-semibold text-sm text-head hover:bg-head hover:text-bg">
+      {{ .Page.LinkTitle }} <span class="ml-1 text-muted">{{ .Count }}</span>
+    </a>
+    {{- end }}
+  </div>
+</div>
+{{ end }}

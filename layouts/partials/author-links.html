@@ -1,0 +1,5 @@
+{{/* Blowfish author.links format: [{ twitter = "url" }, ...] */}}
+{{- $author := site.Language.Params.author | default site.Params.author }}
+{{- range $author.links }}{{ range $name, $url := . }}
+<a href="{{ $url }}" {{ if hasPrefix $url "http" }}target="_blank" rel="me noopener noreferrer"{{ end }} class="hover:text-accent" aria-label="{{ $name }}">{{ partial "icon.html" $name }}</a>
+{{- end }}{{ end }}

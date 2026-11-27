@@ -1,0 +1,8 @@
+{{- $pages := .RegularPages }}
+{{- if .IsSection }}{{ $pages = .RegularPagesRecursive }}{{ end }}
+{{- with (.Paginate $pages).Pages }}
+<div class="flex flex-col">{{ range . }}{{ partial "article-link/simple.html" (dict "page" . "excerpt" 120) }}{{ end }}</div>
+{{ partial "pagination.html" $ }}
+{{- else }}
+<p class="text-muted">{{ i18n "list.no_articles" }}</p>
+{{- end }}

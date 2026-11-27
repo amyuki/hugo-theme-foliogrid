@@ -1,0 +1,52 @@
+{{/* Foliogrid "modern" header: logo left, menu centre, tools right; drawer on small screens */}}
+{{- $page := . }}
+<header class="sticky top-0 z-40 bg-bg shadow-[0_0_16px_rgba(128,128,128,0.25)]">
+  <div class="relative flex items-center justify-center h-16 lg:h-[88px] px-6 lg:px-12">
+    <button type="button" data-drawer-open class="lg:hidden absolute left-6 flex items-center gap-2 font-heading font-semibold uppercase text-sm text-head" aria-label="{{ i18n "foliogrid.menu" }}">
+      <span class="text-2xl">{{ partial "icon.html" "bars" }}</span><span class="hidden sm:inline">{{ i18n "foliogrid.menu" }}</span>
+    </button>
+    <a href="{{ site.Home.RelPermalink }}" rel="home" class="lg:absolute lg:left-12 font-heading font-bold text-xl text-head whitespace-nowrap">
+      {{- with site.Params.logo }}
+        <img src="{{ . | relURL }}" alt="{{ site.Title }}" class="max-h-10 lg:max-h-14 {{ if site.Params.secondaryLogo }}dark:hidden{{ end }}">
+        {{- with site.Params.secondaryLogo }}<img src="{{ . | relURL }}" alt="{{ site.Title }}" class="max-h-10 lg:max-h-14 hidden dark:block">{{ end }}
+      {{- else }}{{ site.Title }}{{ end -}}
+    </a>
+    <nav class="hidden lg:flex font-heading font-semibold uppercase text-sm" aria-label="Main">
+      {{- range site.Menus.main }}
+        {{- $active := or ($page.IsMenuCurrent "main" .) ($page.HasMenuCurrent "main" .) }}
+        <a href="{{ .URL }}" class="px-4 leading-[88px] {{ if $active }}text-accent{{ else }}text-head hover:text-accent{{ end }}">{{ .Name }}</a>
+      {{- end }}
+    </nav>
+    <div class="absolute right-6 lg:right-12 flex items-center gap-4 text-head">
+      <div class="hidden xl:flex items-center gap-3 text-sm">{{ partial "author-links.html" . }}</div>
+      {{- if gt (len hugo.Sites) 1 }}
+        {{- range .AllTranslations }}{{ if ne .Language.Lang $page.Language.Lang }}
+        <a href="{{ .RelPermalink }}" class="hidden sm:inline font-heading font-semibold text-xs uppercase hover:text-accent" hreflang="{{ .Language.Lang }}">{{ .Language.LanguageName }}</a>
+        {{- end }}{{ end }}
+      {{- end }}
+      <button type="button" data-appearance-toggle class="hover:text-accent" title="{{ i18n "footer.dark_appearance" }}" aria-label="{{ i18n "footer.dark_appearance" }}">
+        <span class="dark:hidden">{{ partial "icon.html" "moon" }}</span><span class="hidden dark:inline">{{ partial "icon.html" "sun" }}</span>
+      </button>
+      {{- if site.Params.enableSearch }}
+      <button type="button" data-search-open class="hover:text-accent" title="{{ i18n "search.open_button_title" }}" aria-label="{{ i18n "search.open_button_title" }}">{{ partial "icon.html" "search" }}</button>
+      {{- end }}
+    </div>
+  </div>
+</header>
+
+<div data-drawer-backdrop class="fixed inset-0 z-50 bg-black/50 invisible opacity-0 transition-opacity in-[.drawer-open]:visible in-[.drawer-open]:opacity-100"></div>
+<aside data-drawer class="fixed inset-y-0 left-0 z-50 w-[360px] max-w-[80%] overflow-y-auto bg-bg p-8 invisible -translate-x-full transition duration-300 in-[.drawer-open]:visible in-[.drawer-open]:translate-x-0">
+  <button type="button" data-drawer-close class="mb-8 text-2xl text-head hover:text-accent" aria-label="{{ i18n "search.close_button_title" }}">{{ partial "icon.html" "xmark" }}</button>
+  <nav class="flex flex-col font-heading font-semibold uppercase text-sm" aria-label="Drawer">
+    {{- range site.Menus.main }}
+      <a href="{{ .URL }}" class="py-3 border-b border-line text-head hover:text-accent">{{ .Name }}</a>
+      {{- range .Children }}<a href="{{ .URL }}" class="py-2 pl-4 border-b border-line text-body normal-case hover:text-accent">{{ .Name }}</a>{{ end }}
+    {{- end }}
+  </nav>
+  {{- if gt (len hugo.Sites) 1 }}
+  <div class="mt-6 flex gap-4 font-heading text-xs uppercase">
+    {{- range .AllTranslations }}<a href="{{ .RelPermalink }}" class="hover:text-accent" hreflang="{{ .Language.Lang }}">{{ .Language.LanguageName }}</a>{{ end }}
+  </div>
+  {{- end }}
+  <div class="mt-8 flex flex-wrap gap-4 text-head">{{ partial "author-links.html" . }}</div>
+</aside>

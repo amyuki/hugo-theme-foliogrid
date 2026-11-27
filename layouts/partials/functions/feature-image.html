@@ -1,0 +1,4 @@
+{{/* Blowfish contract: return the page's front-matter featureimage (string), falling back to a translation's. */}}
+{{- $img := .Params.featureimage }}
+{{- if not $img }}{{ range .Translations }}{{ with .Params.featureimage }}{{ $img = . }}{{ end }}{{ end }}{{ end }}
+{{- return $img }}

@@ -1,0 +1,10 @@
+<div id="search-overlay" data-index="{{ "index.json" | relLangURL }}" class="hidden fixed inset-0 z-[60] bg-black/60 p-4 sm:p-16" role="dialog" aria-modal="true" aria-label="{{ i18n "search.input_placeholder" }}">
+  <div class="mx-auto max-w-2xl bg-bg shadow-xl">
+    <div class="flex items-center gap-3 px-5 border-b border-line text-head">
+      {{ partial "icon.html" "search" }}
+      <input id="search-input" type="text" enterkeyhint="search" autocomplete="off" placeholder="{{ i18n "search.input_placeholder" }}" class="flex-1 h-16 bg-transparent outline-none font-heading text-lg text-head">
+      <button type="button" data-search-close class="hover:text-accent" title="{{ i18n "search.close_button_title" }}" aria-label="{{ i18n "search.close_button_title" }}">{{ partial "icon.html" "xmark" }}</button>
+    </div>
+    <ul id="search-results" class="max-h-[70vh] overflow-y-auto" data-empty="{{ i18n "foliogrid.no_results" }}"></ul>
+  </div>
+</div>

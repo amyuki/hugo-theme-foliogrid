@@ -1,0 +1,5 @@
+{{/* Foliogrid sidebar. params.sidebar.widgets = [{type = "about"|"terms"|"tag-cloud"|"recent", title, ...}] */}}
+{{- $widgets := site.Params.sidebar.widgets | default (slice (dict "type" "about") (dict "type" "recent") (dict "type" "tag-cloud")) }}
+<aside class="flex flex-col gap-12">
+  {{- range $widgets }}{{ partial (printf "widgets/%s.html" .type) . }}{{ end }}
+</aside>
