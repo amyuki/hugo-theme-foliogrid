@@ -86,7 +86,7 @@ To update the theme later, run `git submodule update --remote --merge`.
 
 ### Manual
 
-Download the [latest source](https://github.com/amyuki/hugo-theme-foliogrid/archive/refs/heads/main.zip), extract it into `themes/hugo-theme-foliogrid`, and set `theme = "hugo-theme-foliogrid"`.
+Download the zip from the [latest release](https://github.com/amyuki/hugo-theme-foliogrid/releases/latest), extract it into `themes/`, and set `theme = "hugo-theme-foliogrid"`.
 
 ## Configuration
 
@@ -226,6 +226,17 @@ npm run build   # minified build before committing
 ```
 
 Tailwind only includes classes it finds in the theme's own files. A utility class used only in your site's templates won't be generated, so style those with `custom.css` instead.
+
+### Releasing
+
+Push a version tag to publish a GitHub release:
+
+```shell
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The [release workflow](.github/workflows/release.yml) checks that `assets/css/compiled/main.css` matches a fresh build, then creates the release with generated notes and a zip of the theme. Tags with a hyphen (`v0.2.0-beta`) are marked as pre-releases.
 
 ## Credits
 
