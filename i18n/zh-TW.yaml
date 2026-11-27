@@ -49,6 +49,7 @@ error:
   404_title: "找不到網頁 :confused:"
   404_error: "404 錯誤"
   404_description: "您在尋找的頁面似乎不存在。"
+  404_home: "回到首頁"
 
 footer:
   dark_appearance: "切換為深色模式"

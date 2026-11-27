@@ -1,8 +1,48 @@
+{{/* 404: centred box (label · title · quote · buttons), at least 70vh tall.
+     With params.defaultBackgroundImage the box sits on that image under a dark overlay.
+     The quote is picked at random from data/quotes404.json for the site language (exact, base language, then English). */}}
 {{ define "main" }}
-<div class="mx-auto max-w-site px-6 py-24 text-center">
-  <p class="fg-cat">{{ i18n "error.404_error" }}</p>
-  <h1 class="text-4xl mt-2">{{ i18n "error.404_title" | emojify }}</h1>
-  <p class="mt-4 text-muted">{{ i18n "error.404_description" }}</p>
-  <a href="{{ site.Home.RelPermalink }}" class="inline-block mt-8 px-6 py-3 bg-btn text-white font-heading font-semibold uppercase text-sm">{{ site.Title }}</a>
-</div>
+{{- $img := partial "functions/image-url.html" (dict "page" . "fallback" site.Params.defaultBackgroundImage) }}
+<section class="relative flex min-h-[70vh] flex-col items-center justify-center overflow-hidden border-b border-line px-6 py-24 text-center {{ if $img }}band-dark bg-[#111] border-0 -mb-16{{ end }}">
+  {{- with $img }}
+  <img src="{{ . }}" alt="" aria-hidden="true" class="nozoom absolute inset-0 h-full w-full object-cover">
+  <div class="absolute inset-0 bg-black/65"></div>
+  {{- end }}
+  <div class="relative max-w-2xl">
+    <p class="fg-cat">{{ i18n "error.404_error" | emojify }}</p>
+    <h1 class="mt-3 text-4xl md:text-6xl">{{ i18n "error.404_title" | emojify }}</h1>
+    <figure class="mt-8">
+      <blockquote><p id="quote-404-line" class="text-lg italic text-body md:text-xl">{{ i18n "error.404_description" | emojify }}</p></blockquote>
+      <figcaption id="quote-404-source" class="hidden mt-3 fg-meta justify-center uppercase tracking-widest"></figcaption>
+    </figure>
+    <div class="mt-10 flex flex-wrap justify-center gap-4">
+      {{ partial "cta-button.html" (dict "url" site.Home.RelPermalink "label" (i18n "error.404_home")) }}
+      {{- if site.Params.enableSearch }}
+      <button type="button" data-search-open class="inline-flex items-center gap-2 px-7 py-3 border-2 border-head text-head font-heading font-semibold uppercase text-sm hover:bg-head hover:text-bg">{{ partial "icon.html" "search" }}{{ i18n "search.open_button_title" | replaceRE ` \(.*\)$` "" }}</button>
+      {{- end }}
+    </div>
+  </div>
+</section>
+{{- with hugo.Data.quotes404 }}
+  {{- $lang := lower site.Language.Lang }}{{ $base := index (split $lang "-") 0 }}
+  {{- $exact := slice }}{{ $same := slice }}{{ $en := slice }}
+  {{- range . }}{{ $l := lower (.lang | default "en") }}
+    {{- if eq $l $lang }}{{ $exact = $exact | append . }}{{ end }}
+    {{- if eq (index (split $l "-") 0) $base }}{{ $same = $same | append . }}{{ end }}
+    {{- if eq $l "en" }}{{ $en = $en | append . }}{{ end }}
+  {{- end }}
+  {{- $q := $exact | default $same | default $en }}
+  {{- with $q }}
+<script>
+  (() => {
+    const q = {{ . }};
+    const pick = q[Math.floor(Math.random() * q.length)];
+    document.getElementById("quote-404-line").textContent = "“" + pick.line + "”";
+    const src = document.getElementById("quote-404-source");
+    src.textContent = "— " + pick.source;
+    src.classList.remove("hidden");
+  })();
+</script>
+  {{- end }}
+{{- end }}
 {{ end }}

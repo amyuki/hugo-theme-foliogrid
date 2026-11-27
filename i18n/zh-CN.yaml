@@ -49,6 +49,7 @@ error:
   404_title: "找不到网页 :confused:"
   404_error: "404 错误"
   404_description: "您请求的页面似乎不存在。"
+  404_home: "回到首页"
 
 footer:
   dark_appearance: "切换为深色模式"

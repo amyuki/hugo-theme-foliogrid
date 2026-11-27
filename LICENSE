@@ -22,7 +22,7 @@ SOFTWARE.
 
 ---
 Third-party files:
-- i18n/*.yaml, data/sharing.json, data/repoColors.json, layouts/partials/impls/hooks/admonition-maps.html
+- i18n/*.yaml, data/sharing.json, data/repoColors.json, data/quotes404.json, layouts/partials/impls/hooks/admonition-maps.html
   and the param/partial naming are derived from Blowfish
   (https://github.com/nunocoracao/blowfish), MIT, (c) 2022 Nuno Coração.
 - assets/icons/*.svg come from Blowfish's icon set (Font Awesome Free, CC BY 4.0).
