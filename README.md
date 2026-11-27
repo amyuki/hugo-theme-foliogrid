@@ -2,6 +2,8 @@
 
 [![Minimum Hugo Version](https://img.shields.io/static/v1?label=min-HUGO-version&message=0.146.0&color=blue&logo=hugo)](https://github.com/gohugoio/hugo/releases/tag/v0.146.0)
 [![License: MIT](https://img.shields.io/github/license/amyuki/hugo-theme-foliogrid)](https://github.com/amyuki/hugo-theme-foliogrid/blob/main/LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/amyuki/hugo-theme-foliogrid)](https://github.com/amyuki/hugo-theme-foliogrid/releases/latest)
+[![Release](https://github.com/amyuki/hugo-theme-foliogrid/actions/workflows/release.yml/badge.svg)](https://github.com/amyuki/hugo-theme-foliogrid/actions/workflows/release.yml)
 
 FolioGrid is a minimalist, grid-based magazine and editorial theme for [Hugo](https://gohugo.io), crafted for clarity, speed and structured storytelling. It's built with Tailwind CSS 4 and lays your posts out in configurable magazine blocks: boxed grids, overlay cards, lists and image banners, on light, grey or dark bands.
 
@@ -244,7 +246,7 @@ The [release workflow](.github/workflows/release.yml) checks that `assets/css/co
 - Bundled libraries: [Fuse.js](https://www.fusejs.io/), [KaTeX](https://katex.org/), [Mermaid](https://mermaid.js.org/), [Chart.js](https://www.chartjs.org/), [Packery](https://packery.metafizzy.co/) and [lite-youtube-embed](https://github.com/paulirish/lite-youtube-embed).
 - Icons from [Font Awesome Free](https://fontawesome.com/) (CC BY 4.0).
 
-See [LICENSE](LICENSE) for the full list of third-party files and their licences.
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the full list of third-party files and their licences.
 
 ## License
 
