@@ -1,1 +1,16 @@
-{{ define "main" }}{{ partial "with-sidebar.html" (dict "page" . "body" (partial "single-body.html" (dict "page" . "img" (partial "functions/card-image.html" .)))) }}{{ end }}
+{{ define "main" }}
+{{- $P := dict "page" . }}
+{{- $style := "" }}
+{{- if partial "functions/param.html" (merge $P (dict "key" "showHero" "default" false)) }}
+  {{- $style = partial "functions/param.html" (merge $P (dict "key" "heroStyle" "default" "basic")) }}
+{{- end }}
+{{- $top := in (slice "big" "background" "thumbAndBackground") $style }}
+{{- if partial "functions/param.html" (merge $P (dict "key" "showReadingProgress" "default" false)) }}
+<div id="reading-progress" class="fixed top-0 left-0 z-[70] h-1 w-0 bg-head print:hidden" aria-hidden="true"></div>
+{{- end }}
+{{- if $top }}{{ partial (printf "hero/%s.html" $style) . }}{{ end }}
+{{- $toc := partial "toc.html" (dict "page" . "id" "TableOfContents") | strings.TrimSpace }}
+{{- $aside := "" }}
+{{- with $toc }}{{ $aside = printf "%s%s" (partial "section-header.html" (dict "title" (i18n "article.table_of_contents") "header" "modern aligned")) . | safeHTML }}{{ end }}
+{{ partial "with-sidebar.html" (dict "page" . "aside" $aside "body" (partial "single-body.html" (dict "page" . "inlineHero" (not $top) "hasToc" (ne $toc "")))) }}
+{{ end }}

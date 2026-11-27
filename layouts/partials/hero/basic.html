@@ -1,0 +1,5 @@
+{{/* heroStyle basic: title, then a 16:9 image, inside the main column */}}
+<div class="mb-8">{{ partial "single-header.html" (dict "page" .) }}</div>
+{{- if partial "functions/param.html" (dict "page" . "key" "showHero" "default" false) }}
+  {{- with partial "hero/image.html" . }}{{ partial "hero/figure.html" (dict "page" $ "url" . "class" "aspect-video") }}{{ end }}
+{{- end }}

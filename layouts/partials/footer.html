@@ -1,4 +1,4 @@
-{{/* Foliogrid footer: dark, optional post columns (params.footer.columns = [{title, tags, posts}]), copyright bar */}}
+{{/* Footer: dark, optional post columns (params.footer.columns = [{title, tags, posts}]), copyright bar */}}
 <footer class="band-dark bg-[#111] text-body mt-16">
   {{- with site.Params.footer.columns }}
   <div class="mx-auto max-w-site px-6 py-14 grid gap-12 {{ index (dict "1" "" "2" "md:grid-cols-2" "3" "md:grid-cols-3" "4" "md:grid-cols-4") (string (len .)) }}">

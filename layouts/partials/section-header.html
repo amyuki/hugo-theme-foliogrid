@@ -1,4 +1,4 @@
-{{/* Foliogrid section title. dict: title, url, header ("modern aligned" default | "modern" | "minimal" | "minimal aligned" | "boxed" | "none") */}}
+{{/* Section title. dict: title, url, header ("modern aligned" default | "modern" | "minimal" | "minimal aligned" | "boxed" | "none") */}}
 {{- $style := .header | default "modern aligned" }}
 {{- if and .title (ne $style "none") }}
 <h2 class="fg-title {{ replace $style "minimal" "" }}">

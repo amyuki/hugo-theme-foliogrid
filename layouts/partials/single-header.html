@@ -1,0 +1,8 @@
+{{/* Article title block. dict: page, center (bool) */}}
+{{- $p := .page }}
+<header id="single_header" class="{{ if .center }}text-center [&_.fg-meta]:justify-center{{ end }}">
+  {{- if partial "functions/param.html" (dict "page" $p "key" "showBreadcrumbs" "default" false) }}{{ partial "breadcrumbs.html" $p }}{{ end }}
+  {{ partial "article-meta/kicker.html" $p }}
+  <h1 class="fg-post-title text-3xl md:text-4xl {{ if .center }}lg:text-5xl{{ end }} mt-2">{{ $p.Title | emojify }}</h1>
+  <div class="mt-4">{{ partial "article-meta/basic.html" (dict "context" $p "scope" "single") }}</div>
+</header>

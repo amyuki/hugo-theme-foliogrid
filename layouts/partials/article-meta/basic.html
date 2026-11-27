@@ -1,9 +1,44 @@
-{{/* Blowfish signature: dict "context" page "scope" "list|single". Foliogrid meta line: By author · date · reading time */}}
-{{- $p := .context | default . }}
-{{- $art := site.Params.article | default dict }}
+{{/* Meta line. Context: page, or dict "context" page "scope" "list|single".
+     [By author] · date · updated · words · reading time · edit · zen · draft */}}
+{{- $p := . }}{{ $scope := "" }}
+{{- if reflect.IsMap . }}{{ $p = .context }}{{ $scope = .scope }}{{ end }}
+{{- $single := eq $scope "single" }}
+{{- $P := dict "page" $p }}
+{{- $items := slice }}
 {{- $author := site.Language.Params.author | default site.Params.author }}
-<div class="fg-meta">
-  {{- if and (ne $art.showAuthor false) $author.name }}<span><i class="not-italic opacity-70">{{ i18n "foliogrid.by" }}</i> <span class="text-head">{{ $author.name }}</span></span>{{ end }}
-  {{- if ne $art.showDate false }}<time datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date | time.Format (site.Language.Params.dateFormat | default ":date_long") }}</time>{{ end }}
-  {{- if ne $art.showReadingTime false }}<span>{{ i18n "article.reading_time" $p.ReadingTime }}</span>{{ end }}
+{{- if and (not $single) $author.name (partial "functions/param.html" (merge $P (dict "key" "showAuthor" "default" true))) }}
+  {{- $items = $items | append (printf `<span><i class="not-italic opacity-70">%s</i> <span class="text-head">%s</span></span>` (i18n "foliogrid.by") $author.name) }}
+{{- end }}
+{{- $showDate := partial "functions/param.html" (merge $P (dict "key" "showDate" "default" true)) }}
+{{- if and (not $single) (partial "functions/param.html" (merge $P (dict "key" "showDateOnlyInArticle" "default" false))) }}{{ $showDate = false }}{{ end }}
+{{- if $showDate }}
+  {{- $items = $items | append (printf `<time datetime="%s">%s</time>` ($p.Date.Format "2006-01-02T15:04:05Z07:00") (partial "functions/date.html" $p.Date)) }}
+{{- end }}
+{{- if and (partial "functions/param.html" (merge $P (dict "key" "showDateUpdated" "default" false))) (gt $p.Lastmod.Year 1) (ne (partial "functions/date.html" $p.Date) (partial "functions/date.html" $p.Lastmod)) }}
+  {{- $items = $items | append (printf `<time datetime="%s">%s</time>` ($p.Lastmod.Format "2006-01-02T15:04:05Z07:00") (i18n "article.date_updated" (dict "Date" (partial "functions/date.html" $p.Lastmod)))) }}
+{{- end }}
+{{- if and (partial "functions/param.html" (merge $P (dict "key" "showWordCount" "default" false))) $p.WordCount }}
+  {{- $items = $items | append (printf `<span>%s</span>` (i18n "article.word_count" $p.WordCount)) }}
+{{- end }}
+{{- if and (partial "functions/param.html" (merge $P (dict "key" "showReadingTime" "default" true))) $p.ReadingTime }}
+  {{- $items = $items | append (printf `<span title="%s">%s</span>` (i18n "article.reading_time_title") (i18n "article.reading_time" $p.ReadingTime)) }}
+{{- end }}
+{{- if and $single (partial "functions/param.html" (merge $P (dict "key" "showEdit" "default" false))) }}
+  {{- $url := partial "functions/param.html" (merge $P (dict "key" "editURL" "default" "#")) }}
+  {{- if and (partial "functions/param.html" (merge $P (dict "key" "editAppendPath" "default" false))) $p.File }}
+    {{- $url = printf "%s/%s" (strings.TrimSuffix "/" $url) (path.Join $p.File.Path) }}
+  {{- end }}
+  {{- $items = $items | append (printf `<a href="%s" target="_blank" rel="noopener noreferrer" title="%s" class="text-sm">%s</a>` $url (i18n "article.edit_title") (partial "icon.html" "pencil")) }}
+{{- end }}
+{{- if and $single (partial "functions/param.html" (merge $P (dict "key" "showZenMode" "default" false))) }}
+  {{- $items = $items | append (printf `<button type="button" data-zen-toggle class="text-sm hover:text-accent" title="%s" data-title-on="%s" data-title-off="%s">%s</button>` (i18n "article.zen_mode_title.enable") (i18n "article.zen_mode_title.disable") (i18n "article.zen_mode_title.enable") (partial "icon.html" "expand")) }}
+{{- end }}
+<div class="fg-meta items-center">
+  {{- delimit $items "" | safeHTML }}
+  {{- if and $single $p.Draft (partial "functions/param.html" (merge $P (dict "key" "showDraftLabel" "default" true))) }}
+    <span class="px-2 py-0.5 bg-head text-bg uppercase tracking-wider">{{ i18n "article.draft" }}</span>
+  {{- end }}
 </div>
+{{- if and (partial "functions/param.html" (merge $P (dict "key" "showAuthorsBadges" "default" false))) ($p.GetTerms "authors") }}
+<div class="fg-meta mt-1">{{ range $i, $a := $p.GetTerms "authors" }}{{ if $i }}, {{ end }}<a href="{{ $a.RelPermalink }}">{{ $a.LinkTitle }}</a>{{ end }}</div>
+{{- end }}

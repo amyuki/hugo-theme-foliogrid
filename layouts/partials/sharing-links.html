@@ -1,0 +1,13 @@
+{{/* Share buttons (article.sharingLinks, services defined in data/sharing.json) */}}
+{{- with partial "functions/param.html" (dict "page" . "key" "sharingLinks" "default" false) }}
+{{- $links := hugo.Data.sharing }}
+{{- $u := urlquery $.Permalink }}{{ $t := urlquery $.Title }}
+<section class="flex flex-wrap items-center gap-2 mt-10">
+  <span class="fg-cat me-2">{{ i18n "foliogrid.share" }}</span>
+  {{- range . }}{{ with index $links . }}
+    {{- $href := cond (eq .icon "mastodon") (printf .url (replace $u "+" "%20") (replace $t "+" "%20")) (printf .url $u $t) }}
+  <a href="{{ $href | safeURL }}" target="_blank" rel="noopener noreferrer" title="{{ i18n .title }}" aria-label="{{ i18n .title }}"
+     class="inline-flex items-center justify-center size-10 border border-line text-head hover:bg-head hover:text-bg">{{ partial "icon.html" .icon }}</a>
+  {{- end }}{{ end }}
+</section>
+{{- end }}

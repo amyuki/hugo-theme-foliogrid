@@ -1,0 +1,5 @@
+{{- if partial "functions/param.html" (dict "page" . "key" "showComments" "default" false) }}
+  {{- if templates.Exists "partials/comments.html" }}
+  <section class="mt-12">{{ partial "section-header.html" (dict "title" (i18n "foliogrid.comments") "header" "modern aligned") }}{{ partial "comments.html" . }}</section>
+  {{- else }}{{ warnf "[foliogrid] Comments are enabled for %s but no comments partial exists." .File.Path }}{{ end }}
+{{- end }}

@@ -1,0 +1,16 @@
+{{- /* From Hugo's embedded render-link (Apache-2.0) + article.externalLinkForceNewTab */ -}}
+{{- $u := urls.Parse .Destination -}}
+{{- $href := $u.String -}}
+{{- if strings.HasPrefix $u.String "#" -}}
+  {{- $href = printf "%s#%s" .PageInner.RelPermalink $u.Fragment -}}
+{{- else if and $href (not $u.IsAbs) -}}
+  {{- $path := strings.TrimPrefix "./" $u.Path -}}
+  {{- with or ($.PageInner.GetPage $path) ($.PageInner.Resources.Get $path) (resources.Get $path) -}}
+    {{- $href = .RelPermalink -}}
+    {{- with $u.RawQuery }}{{ $href = printf "%s?%s" $href . }}{{ end -}}
+    {{- with $u.Fragment }}{{ $href = printf "%s#%s" $href . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- $newTab := and (partial "functions/param.html" (dict "page" .Page "key" "externalLinkForceNewTab" "default" true)) (or (strings.HasPrefix .Destination "http:") (strings.HasPrefix .Destination "https:")) -}}
+<a href="{{ $href }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $newTab }} target="_blank" rel="noreferrer"{{ end }}>{{ .Text | safeHTML }}</a>
+{{- /**/ -}}

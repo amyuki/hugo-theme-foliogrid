@@ -1,0 +1,20 @@
+{{/* Previous / next post with thumbnails (article.showPagination, invertPagination) */}}
+{{- if partial "functions/param.html" (dict "page" . "key" "showPagination" "default" true) }}
+{{- $prev := .PrevInSection }}{{ $next := .NextInSection }}
+{{- if partial "functions/param.html" (dict "page" . "key" "invertPagination" "default" false) }}{{ $prev = .NextInSection }}{{ $next = .PrevInSection }}{{ end }}
+{{- if or $prev $next }}
+<nav class="grid sm:grid-cols-2 gap-6 mt-12 py-8 border-y border-line" aria-label="{{ i18n "foliogrid.prev_post" }} / {{ i18n "foliogrid.next_post" }}">
+  {{- range $i, $item := slice (dict "p" $prev "label" (i18n "foliogrid.prev_post")) (dict "p" $next "label" (i18n "foliogrid.next_post")) }}
+  {{- with $item.p }}
+  <a href="{{ .RelPermalink }}" class="group flex items-center gap-4 {{ if $i }}sm:col-start-2 sm:flex-row-reverse sm:text-right{{ end }}">
+    {{- with partial "functions/card-image.html" . }}<span class="fg-pic size-20 shrink-0"><img src="{{ . }}" alt="" loading="lazy" class="nozoom"></span>{{ end }}
+    <span>
+      <span class="fg-cat">{{ if not $i }}&larr; {{ end }}{{ $item.label }}{{ if $i }} &rarr;{{ end }}</span>
+      <span class="block fg-post-title text-base mt-1 group-hover:text-accent">{{ .Title | emojify }}</span>
+    </span>
+  </a>
+  {{- end }}
+  {{- end }}
+</nav>
+{{- end }}
+{{- end }}

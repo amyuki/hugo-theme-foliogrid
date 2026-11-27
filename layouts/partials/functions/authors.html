@@ -1,0 +1,17 @@
+{{/* Authors for a page: front matter `authors` (data/authors/<key>.json: name, image, bio, social) with links to /authors/<key>/,
+     else the site author when showAuthor. Returns a slice of dicts {name, image, bio, links, link}. */}}
+{{- $out := slice }}
+{{- with .Params.authors }}
+  {{- range . }}
+    {{- with index hugo.Data.authors . }}
+      {{- $link := "" }}{{ with site.GetPage (printf "/authors/%s" $) }}{{ $link = .RelPermalink }}{{ end }}
+      {{- $out = $out | append (dict "name" .name "image" .image "bio" .bio "links" .social "link" $link) }}
+    {{- end }}
+  {{- end }}
+{{- else }}
+  {{- $a := site.Language.Params.author | default site.Params.author }}
+  {{- if and $a.name (partial "functions/param.html" (dict "page" . "key" "showAuthor" "default" true)) }}
+    {{- $out = $out | append (dict "name" $a.name "image" $a.image "bio" $a.bio "headline" $a.headline "links" $a.links) }}
+  {{- end }}
+{{- end }}
+{{- return $out }}

@@ -1,0 +1,11 @@
+{{/* heroStyle background: full-width image, title over a dark gradient */}}
+{{- $url := partial "hero/image.html" . }}
+<section class="band-dark relative flex items-end min-h-[420px] lg:min-h-[560px] bg-[#111]">
+  {{- with $url }}<img src="{{ . }}" alt="" loading="eager" fetchpriority="high" decoding="async" class="nozoom absolute inset-0 w-full h-full object-cover"
+    {{- with $.Params.imagePosition }} style="{{ printf "object-position: %s" . | safeCSS }}"{{ end }}>{{ end }}
+  <div class="absolute inset-0 bg-linear-to-t from-black/85 via-black/40 to-black/10"></div>
+  <div class="relative w-full mx-auto max-w-site px-6 pb-12 pt-32">
+    <div class="max-w-4xl">{{ partial "single-header.html" (dict "page" .) }}</div>
+  </div>
+</section>
+{{- with .Params.featureimagecaption }}<p class="mx-auto max-w-site px-6 mt-3 text-right text-xs text-muted">{{ . | markdownify }}</p>{{ end }}

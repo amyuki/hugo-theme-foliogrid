@@ -1,4 +1,4 @@
-{{/* Foliogrid "category" line above titles: first categories, else tags (max 2) */}}
+{{/* Kicker line above titles: categories, else tags (max 2) */}}
 {{- $terms := .GetTerms "categories" | default (.GetTerms "tags") }}
 {{- with first 2 $terms }}
 <div class="fg-cat">{{ range $i, $t := . }}{{ if $i }} / {{ end }}<a href="{{ $t.RelPermalink }}">{{ $t.LinkTitle }}</a>{{ end }}</div>

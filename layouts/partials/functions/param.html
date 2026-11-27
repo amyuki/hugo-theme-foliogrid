@@ -1,0 +1,8 @@
+{{/* Param lookup: page front matter > site.Params.<section> > default.
+     dict: page, key (camelCase ok), section (default "article"), default.
+     Unlike `.Params.x | default site`, an explicit `false` in front matter wins. */}}
+{{- $k := lower .key }}
+{{- $v := .default }}
+{{- with index site.Params (.section | default "article") }}{{ if isset . $k }}{{ $v = index . $k }}{{ end }}{{ end }}
+{{- with .page }}{{ if isset .Params $k }}{{ $v = index .Params $k }}{{ end }}{{ end }}
+{{- return $v }}

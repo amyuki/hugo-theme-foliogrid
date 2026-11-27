@@ -1,18 +1,48 @@
-{{- $p := .page }}
+{{- $p := .page }}{{ $P := dict "page" $p }}
+{{- $bottomAuthor := partial "functions/param.html" (merge $P (dict "key" "showAuthorBottom" "default" false)) }}
 <article>
-  <header id="single_header" class="mb-8">
-    {{ partial "article-meta/kicker.html" $p }}
-    <h1 class="fg-post-title text-3xl md:text-4xl mt-2">{{ $p.Title }}</h1>
-    <div class="mt-4">{{ partial "article-meta/basic.html" (dict "context" $p "scope" "single") }}</div>
-  </header>
-  {{- if and .img (ne site.Params.article.showHero false) }}
-  <figure class="fg-pic aspect-video mb-10"><img src="{{ .img }}" alt="{{ $p.Title }}" fetchpriority="high"></figure>
+  {{- if .inlineHero }}{{ partial "hero/basic.html" $p }}{{ end }}
+  {{- if not $bottomAuthor }}{{ partial "author-bar.html" $p }}{{ end }}
+
+  {{- if .hasToc }}
+  {{- $sidebar := ne (site.Params.sidebar.position | default "right") "none" }}
+  <details class="group mb-10 border border-line {{ if $sidebar }}lg:hidden{{ end }}" open>
+    <summary class="flex items-center justify-between px-5 py-4 cursor-pointer list-none font-heading font-semibold text-head">
+      {{ i18n "article.table_of_contents" }}<span class="text-xs transition-transform group-open:rotate-180">{{ partial "icon.html" "chevron-down" }}</span>
+    </summary>
+    <div class="px-5 pb-4">{{ partial "toc.html" (dict "page" $p "id" "TableOfContentsMobile") }}</div>
+  </details>
   {{- end }}
+
+  {{ partial "series/series.html" $p }}
+
   <div class="article-content">{{ $p.Content }}</div>
-  {{- with $p.GetTerms "tags" }}
-  <div class="mt-12 flex flex-wrap gap-2">
-    {{- range . }}<a href="{{ .RelPermalink }}" class="px-3 py-1 border border-line font-heading font-medium text-xs text-head hover:bg-head hover:text-bg">#{{ .LinkTitle }}</a>{{ end }}
+
+  {{- $email := (site.Language.Params.author | default site.Params.author).email }}
+  {{- if and $email (partial "functions/param.html" (dict "page" $p "section" "_" "key" "replyByEmail" "default" site.Params.replyByEmail)) }}
+  {{- $subject := i18n "article.reply_to" (dict "Title" $p.Title) }}
+  <p class="mt-10"><a href="#" data-email="{{ $email | base64Encode }}" data-subject="{{ $subject }}" class="inline-block px-6 py-3 bg-btn text-white font-heading font-semibold uppercase text-sm hover:opacity-80">{{ i18n "article.reply_by_email" }}</a></p>
+  {{- end }}
+
+  {{- if partial "functions/param.html" (merge $P (dict "key" "showTaxonomies" "default" false)) }}
+  {{- $showTags := partial "functions/param.html" (merge $P (dict "key" "showTags" "default" true)) }}
+  {{- $showCats := partial "functions/param.html" (merge $P (dict "key" "showCategories" "default" true)) }}
+  <div class="flex flex-wrap gap-2 mt-12">
+    {{- range $tax, $_ := site.Taxonomies }}
+      {{- if in (slice "series" "authors") $tax }}{{ continue }}{{ end }}
+      {{- if and (eq $tax "tags") (not $showTags) }}{{ continue }}{{ end }}
+      {{- if and (eq $tax "categories") (not $showCats) }}{{ continue }}{{ end }}
+      {{- range $p.GetTerms $tax }}
+      <a href="{{ .RelPermalink }}" class="px-3 py-1 border border-line font-heading font-medium text-xs text-head hover:bg-head hover:text-bg">{{ if eq $tax "tags" }}#{{ end }}{{ .LinkTitle }}</a>
+      {{- end }}
+    {{- end }}
   </div>
   {{- end }}
+
+  {{ partial "sharing-links.html" $p }}
+  {{- if $bottomAuthor }}{{ partial "author.html" $p }}{{ end }}
+  {{ partial "series/series-closed.html" $p }}
+  {{ partial "article-pagination.html" $p }}
   {{ partial "related.html" $p }}
+  {{ partial "article-comments.html" $p }}
 </article>

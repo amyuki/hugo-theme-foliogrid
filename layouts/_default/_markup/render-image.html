@@ -1,0 +1,19 @@
+{{- /* Image hook: local images → responsive 800w/1280w srcset; caption from title. disableImageOptimizationMD to skip. */ -}}
+{{- $src := .Destination | safeURL -}}
+{{- $u := urls.Parse .Destination -}}
+{{- $res := false -}}
+{{- if not (findRE "^(https?|data)" $u.Scheme) }}{{ $res = or (.Page.Resources.GetMatch .Destination) (resources.Get (strings.TrimPrefix "/" .Destination)) }}{{ end -}}
+<figure{{ range $k, $v := .Attributes }}{{ if $v }}{{ printf " %s=%q" $k ($v | transform.HTMLEscape) | safeHTMLAttr }}{{ end }}{{ end }}>
+{{- with $res -}}
+  {{- if and (not site.Params.disableImageOptimizationMD) (in (slice "jpeg" "png" "webp") .MediaType.SubType) (gt .Width 800) -}}
+    {{- $s := .Resize "800x" }}{{ $l := cond (gt .Width 1280) (.Resize "1280x") . -}}
+    <img src="{{ $s.RelPermalink }}" srcset="{{ $s.RelPermalink }} 800w, {{ $l.RelPermalink }} 1280w" sizes="(min-width: 1024px) 800px, 100vw" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $.Text }}" loading="lazy" decoding="async" data-zoom-src="{{ .RelPermalink }}">
+  {{- else -}}
+    <img src="{{ .RelPermalink }}"{{ if ne .MediaType.SubType "svg" }} width="{{ .Width }}" height="{{ .Height }}"{{ end }} alt="{{ $.Text }}" loading="lazy" decoding="async">
+  {{- end -}}
+{{- else -}}
+  <img src="{{ $src }}" alt="{{ .Text }}" loading="lazy" decoding="async">
+{{- end -}}
+{{- with .Title }}<figcaption>{{ . | markdownify }}</figcaption>{{ end -}}
+</figure>
+{{- /**/ -}}

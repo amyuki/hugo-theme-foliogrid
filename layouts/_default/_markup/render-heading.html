@@ -1,0 +1,4 @@
+{{- /* Heading hook: id + hover "#" anchor (article.showHeadingAnchors) */ -}}
+<h{{ .Level }} id="{{ .Anchor }}" class="anchor group relative">{{ .Text | safeHTML }}
+  {{- if partial "functions/param.html" (dict "page" .Page "key" "showHeadingAnchors" "default" true) }}<a href="#{{ .Anchor }}" class="ms-2 no-underline! text-accent opacity-0 group-hover:opacity-100 transition-opacity select-none" aria-label="{{ i18n "article.anchor_label" }}">#</a>{{ end -}}
+</h{{ .Level }}>

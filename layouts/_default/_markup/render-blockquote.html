@@ -1,0 +1,23 @@
+{{- /* Blockquote hook: GitHub-style alerts → admonitions (maps overridable via impls/hooks/admonition-maps.html) */ -}}
+{{- if eq .Type "alert" -}}
+  {{- $maps := partialCached "impls/hooks/admonition-maps.html" . -}}
+  {{- $raw := .AlertType | lower -}}
+  {{- $type := index $maps.typeMap $raw | default $raw -}}
+  {{- $icon := .Attributes.icon | default (index $maps.iconMap $type) | default "circle-info" -}}
+  {{- $title := .AlertTitle | default ((i18n (printf "admonition.%s" $type) | default $type) | title) -}}
+  {{- $collapsible := in (slice "+" "-") .AlertSign -}}
+  {{- $head := printf `<span class="text-base">%s</span><span class="grow">%s</span>` (partial "icon.html" $icon) $title -}}
+  {{- if $collapsible -}}
+<details class="admonition group" data-type="{{ $type }}"{{ if eq .AlertSign "+" }} open{{ end }}>
+  <summary class="admonition-title cursor-pointer list-none">{{ $head | safeHTML }}<span class="text-xs transition-transform -rotate-90 group-open:rotate-0">{{ partial "icon.html" "chevron-down" }}</span></summary>
+  {{- with .Text }}<div class="admonition-content">{{ . | safeHTML }}</div>{{ end }}
+</details>
+  {{- else -}}
+<div class="admonition" data-type="{{ $type }}">
+  <div class="admonition-title">{{ $head | safeHTML }}</div>
+  {{- with .Text }}<div class="admonition-content">{{ . | safeHTML }}</div>{{ end }}
+</div>
+  {{- end -}}
+{{- else -}}
+<blockquote{{ range $k, $v := .Attributes }}{{ if $v }}{{ printf " %s=%q" $k ($v | transform.HTMLEscape) | safeHTMLAttr }}{{ end }}{{ end }}>{{ .Text | safeHTML }}</blockquote>
+{{- end -}}

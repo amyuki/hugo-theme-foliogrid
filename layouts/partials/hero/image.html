@@ -1,0 +1,2 @@
+{{/* Hero image URL: featureimage → bundle *background*|*feature*|*cover*|*thumbnail* → defaultBackgroundImage */}}
+{{- return partial "functions/image-url.html" (dict "page" . "frontMatter" true "globs" (slice "*background*" "*feature*" "*cover*" "*thumbnail*") "fallback" site.Params.defaultBackgroundImage "width" 1600) }}

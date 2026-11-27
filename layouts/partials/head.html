@@ -7,7 +7,7 @@
 <link rel="canonical" href="{{ .Permalink }}">
 {{ with .OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" href="{{ .RelPermalink }}" title="{{ site.Title }}">{{ end }}
 <link rel="icon" href="{{ "favicon.ico" | relURL }}">
-{{/* Appearance before first paint (Blowfish params: defaultAppearance, autoSwitchAppearance) */}}
+{{/* Appearance before first paint (params: defaultAppearance, autoSwitchAppearance) */}}
 <script>
 (function () {
   var s = localStorage.getItem("appearance"), m = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -28,6 +28,9 @@
 {{- if site.Params.enableSearch }}
   {{- $fuse := resources.Get "lib/fuse/fuse.min.cjs" }}
   {{- $js = $js | append (resources.FromString "lib/fuse/fuse.js" (replace $fuse.Content "module.exports=" "window.Fuse=")) }}
+{{- end }}
+{{- if and .IsPage (not site.Params.disableImageZoom) }}
+  {{- with resources.Get "lib/zoom/zoom.min.umd.js" | fingerprint }}<script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>{{ end }}
 {{- end }}
 {{- $js = $js | append (resources.Get "js/main.js") | resources.Concat "js/main.bundle.js" | minify | fingerprint }}
 <script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>

@@ -1,10 +1,11 @@
 @import "tailwindcss";
+@import "./chroma.css";
 @source "../../layouts";
 @source "../js";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Design tokens: Foliogrid "News Magazine" palette, swappable per scope (.band-dark) */
+/* Design tokens, swappable per scope (.band-dark) */
 :root {
   --c-bg: #ffffff;
   --c-head: #050505;
@@ -47,6 +48,7 @@
 
 @layer base {
   html { font-size: 15px; scroll-padding-top: 100px; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
   body { @apply bg-bg text-body font-body leading-relaxed antialiased; }
   h1, h2, h3, h4, h5, h6 { @apply font-heading font-bold text-head leading-snug; }
   a { @apply transition-colors; }
@@ -55,7 +57,7 @@
 }
 
 @layer components {
-  /* Section title, Foliogrid style: text with a rule on both sides or only after (aligned) */
+  /* Section title: text with a rule on both sides, or only after it (.aligned) */
   .fg-title { @apply flex items-center gap-4 mb-8 font-heading font-bold text-lg; }
   .fg-title::before, .fg-title::after { content: ""; @apply flex-1 h-px bg-line; }
   .fg-title.aligned::before { display: none; }
@@ -85,7 +87,7 @@
   }
   .fg-reverse > article:nth-child(even) .fg-notch::before { @apply left-auto -right-4; }
 
-  /* Article body (Blowfish puts content in .article-content too) */
+  /* Article body */
   .article-content { @apply text-base leading-[1.9] text-body; }
   .article-content > * + * { @apply mt-5; }
   .article-content h2 { @apply text-2xl mt-10; }
@@ -99,13 +101,45 @@
   .article-content img { @apply max-w-full h-auto mx-auto; }
   .article-content figure figcaption { @apply text-center text-sm text-muted mt-2; }
   .article-content :not(pre) > code { @apply px-1.5 py-0.5 bg-line rounded text-[0.9em]; }
-  .article-content pre { @apply p-4 overflow-x-auto rounded text-sm leading-relaxed; }
+  .article-content pre { @apply p-4 overflow-x-auto border border-line text-sm leading-relaxed; }
   .article-content table { @apply w-full text-sm border-collapse; }
   .article-content th, .article-content td { @apply border border-line px-3 py-2 text-left; }
   .article-content hr { @apply border-line my-10; }
+  .article-content :is(h1, h2, h3, h4, h5, h6) { scroll-margin-top: 110px; }
 
-  /* Drawer & search overlay toggled by main.js */
-  [data-drawer] { @apply invisible -translate-x-full transition duration-300; }
-  .drawer-open [data-drawer] { @apply visible translate-x-0; }
-  .drawer-open [data-drawer-backdrop] { @apply visible opacity-100; }
+  /* Code blocks: copy button (main.js) and optional title */
+  .highlight-wrapper .codeblock-title + .highlight pre,
+  .highlight-wrapper .codeblock-title + pre { @apply rounded-t-none mt-0; }
+  .copy-button {
+    @apply absolute top-2 right-2 z-10 px-2 py-1 font-heading font-semibold text-[11px] uppercase tracking-wide
+           bg-black/60 text-white opacity-0 transition-opacity cursor-pointer;
+  }
+  .highlight-wrapper:hover .copy-button, .copy-button:focus { @apply opacity-100; }
+  .highlight-wrapper:has(.codeblock-title) .copy-button { @apply top-11; }
+
+  /* Admonitions (GitHub alerts): tinted panel + coloured left rule */
+  .admonition { --adm: #777777; @apply my-6 border-l-4 px-5 py-4; border-color: var(--adm); background: color-mix(in srgb, var(--adm) 8%, transparent); }
+  .admonition[data-type="note"], .admonition[data-type="info"] { --adm: #2f6fdf; }
+  .admonition[data-type="tip"], .admonition[data-type="success"] { --adm: #1f9d55; }
+  .admonition[data-type="important"], .admonition[data-type="abstract"] { --adm: #8a4fd8; }
+  .admonition[data-type="warning"], .admonition[data-type="question"] { --adm: #d08700; }
+  .admonition[data-type="caution"], .admonition[data-type="danger"], .admonition[data-type="failure"], .admonition[data-type="bug"] { --adm: #d8344a; }
+  .admonition-title { @apply flex items-center gap-2 font-heading font-semibold text-sm uppercase tracking-wide; color: var(--adm); }
+  .admonition-content { @apply mt-2 text-body; }
+  .admonition-content > * + * { @apply mt-3; }
+
+  /* TOC (sidebar + mobile) */
+  .fg-toc ul { @apply flex flex-col; }
+  .fg-toc ul ul { @apply pl-4; }
+  /* Every link reserves the indicator's room (pl-[0.6rem]) and active "bold" is a text-shadow,
+     so highlighting never changes text width or line wrapping. */
+  .fg-toc li a { @apply block py-1.5 pl-[0.6rem] border-b border-line text-body hover:text-accent; }
+  .fg-toc li a.active { @apply text-head; box-shadow: inset 3px 0 0 var(--c-head); text-shadow: 0.35px 0 0 currentColor; }
+
+  /* Zen mode (article.showZenMode): hide the sidebar, centre a reading column */
+  .zen-mode [data-sidebar] { display: none; }
+  .zen-mode [data-main] { @apply max-w-3xl mx-auto; }
 }
+
+/* medium-zoom overlay above the sticky header */
+.medium-zoom-overlay, .medium-zoom-image--opened { z-index: 80; }

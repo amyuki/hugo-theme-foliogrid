@@ -121,3 +121,7 @@ foliogrid:
   more: "更多文章"
   no_results: "没有找到相关文章。"
   popular: "热门标签"
+  prev_post: "上一篇"
+  next_post: "下一篇"
+  share: "分享"
+  comments: "评论"

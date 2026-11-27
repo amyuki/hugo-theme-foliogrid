@@ -1,0 +1,28 @@
+{{/* Resolve an image URL. dict:
+     page, frontMatter (bool: try .Params.featureimage first), globs (page-bundle patterns),
+     fallback (path/URL, e.g. site.Params.defaultFeaturedImage), width (resize if wider; default 1200).
+     Local rasters found as page/global resources are resized to webp. Returns "" if nothing. */}}
+{{- $p := .page }}
+{{- $res := false }}
+{{- $url := "" }}
+{{- $try := slice }}
+{{- if .frontMatter }}{{ with partial "functions/feature-image.html" $p }}{{ $try = $try | append . }}{{ end }}{{ end }}
+{{- range $try }}
+  {{- if strings.Contains . "://" }}{{ $url = . }}
+  {{- else }}{{ $res = or ($p.Resources.Get .) (resources.Get (strings.TrimPrefix "/" .)) }}{{ if not $res }}{{ $url = . | relURL }}{{ end }}{{ end }}
+{{- end }}
+{{- if not (or $res $url) }}
+  {{- $imgs := $p.Resources.ByType "image" }}
+  {{- range .globs }}{{ if not $res }}{{ $res = $imgs.GetMatch . }}{{ end }}{{ end }}
+{{- end }}
+{{- if not (or $res $url) }}
+  {{- with .fallback }}
+    {{- if strings.Contains . "://" }}{{ $url = . }}
+    {{- else }}{{ $res = resources.Get (strings.TrimPrefix "/" .) }}{{ if not $res }}{{ $url = . | relURL }}{{ end }}{{ end }}
+  {{- end }}
+{{- end }}
+{{- with $res }}
+  {{- $w := $.width | default 1200 }}
+  {{- if and (in (slice "jpeg" "png" "webp") .MediaType.SubType) (gt .Width $w) }}{{ $url = (.Resize (printf "%dx webp" $w)).RelPermalink }}{{ else }}{{ $url = .RelPermalink }}{{ end }}
+{{- end }}
+{{- return $url }}

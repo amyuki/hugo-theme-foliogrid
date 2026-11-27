@@ -1,0 +1,12 @@
+{{/* Author box ("Written By"), one per author (used with article.showAuthorBottom) */}}
+{{- range partial "functions/authors.html" . }}{{ $a := . }}
+<section class="flex flex-col sm:flex-row gap-6 items-center sm:items-start mt-12 p-8 bg-card shadow-[0_0_32px_rgba(128,128,128,0.15)] text-center sm:text-left">
+  {{- with partial "functions/avatar.html" (dict "src" .image "size" 192) }}<img src="{{ . }}" alt="{{ $a.name }}" class="nozoom size-24 shrink-0 rounded-full object-cover">{{ end }}
+  <div>
+    <p class="fg-cat">{{ i18n "author.byline_title" }}</p>
+    <h3 class="fg-post-title text-xl mt-1">{{ if .link }}<a href="{{ .link }}">{{ .name }}</a>{{ else }}{{ .name }}{{ end }}</h3>
+    {{- with .bio }}<div class="mt-2 text-sm text-muted">{{ . | markdownify }}</div>{{ end }}
+    {{- with .links }}<div class="mt-4 flex flex-wrap justify-center sm:justify-start gap-4 text-head">{{ partial "author-links.html" . }}</div>{{ end }}
+  </div>
+</section>
+{{- end }}

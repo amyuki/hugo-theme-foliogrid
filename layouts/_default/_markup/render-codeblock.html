@@ -1,0 +1,6 @@
+{{- /* Code block: optional title; copy button added by main.js when params.enableCodeCopy */ -}}
+<div class="highlight-wrapper relative">
+  {{- with .Attributes.title }}<div class="codeblock-title px-4 py-2 bg-head text-bg font-heading font-semibold text-xs">{{ . }}</div>{{ end -}}
+  {{- transform.Highlight .Inner (or .Type "text") .Options -}}
+</div>
+{{- /**/ -}}

@@ -1,4 +1,4 @@
-{{/* Per-page third-party libs (Blowfish name). KaTeX when the page uses the katex shortcode. */}}
+{{/* Per-page third-party libs. KaTeX when the page uses the katex shortcode. */}}
 {{- if .HasShortcode "katex" }}
   {{- $css := resources.Get "lib/katex/katex.min.css" | fingerprint }}
   <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">

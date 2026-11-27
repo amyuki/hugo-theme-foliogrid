@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="{{ site.Language.Locale | default site.Language.Lang }}" dir="{{ cond (eq site.Language.Params.rtl true) "rtl" "ltr" }}">
 <head>{{ partial "head.html" . }}</head>
-<body>
+<body{{ if site.Params.enableCodeCopy }} data-code-copy="{{ i18n "code.copy" }}" data-code-copied="{{ i18n "code.copied" }}"{{ end }}>
   <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-bg focus:p-2">{{ i18n "nav.skip_to_main" }}</a>
   {{ partial "header/basic.html" . }}
   <main id="main-content">{{ block "main" . }}{{ end }}</main>

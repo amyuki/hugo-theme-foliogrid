@@ -1,6 +1,13 @@
-{{/* Main column + Foliogrid sidebar (left by default: params.sidebar.position = "left"|"right"|"none"). dict: page, body */}}
-{{- $pos := site.Params.sidebar.position | default "left" }}
+{{/* Main column + sidebar (right by default: params.sidebar.position = "right"|"left"|"none").
+     dict: page, body, aside (sticky block that replaces the widgets, e.g. the article TOC; desktop only,
+     since on small screens the TOC is shown inline above the content) */}}
+{{- $pos := site.Params.sidebar.position | default "right" }}
 <div class="mx-auto max-w-site px-6 py-12 flex flex-col {{ if eq $pos "left" }}lg:flex-row-reverse{{ else }}lg:flex-row{{ end }} gap-12">
-  <div class="flex-1 min-w-0">{{ .body }}</div>
-  {{- if ne $pos "none" }}<div class="lg:w-[300px] shrink-0">{{ partial "sidebar.html" .page }}</div>{{ end }}
+  <div data-main class="flex-1 min-w-0">{{ .body }}</div>
+  {{- if ne $pos "none" }}
+  <div data-sidebar class="lg:w-[300px] shrink-0 {{ if .aside }}hidden lg:block{{ end }}">
+    {{- with .aside }}<div class="hidden lg:block sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto">{{ . }}</div>
+    {{- else }}{{ partial "sidebar.html" .page }}{{ end }}
+  </div>
+  {{- end }}
 </div>

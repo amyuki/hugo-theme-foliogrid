@@ -1,0 +1,11 @@
+{{/* Author row under the title: avatar(s) + "By name" (used unless article.showAuthorBottom) */}}
+{{- with partial "functions/authors.html" . }}
+<div class="flex flex-wrap items-center gap-x-6 gap-y-3 py-4 mb-10 border-y border-line">
+  {{- range . }}
+  <div class="flex items-center gap-3 font-heading text-sm">
+    {{- with partial "functions/avatar.html" (dict "src" .image "size" 80) }}<img src="{{ . }}" alt="" class="nozoom size-10 rounded-full object-cover">{{ end }}
+    <span><i class="not-italic text-muted me-1">{{ i18n "foliogrid.by" }}</i>{{ if .link }}<a href="{{ .link }}" class="font-semibold text-head hover:text-accent">{{ .name }}</a>{{ else }}<span class="font-semibold text-head">{{ .name }}</span>{{ end }}</span>
+  </div>
+  {{- end }}
+</div>
+{{- end }}

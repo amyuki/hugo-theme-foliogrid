@@ -1,5 +1,6 @@
-{{/* Blowfish author.links format: [{ twitter = "url" }, ...] */}}
-{{- $author := site.Language.Params.author | default site.Params.author }}
-{{- range $author.links }}{{ range $name, $url := . }}
-<a href="{{ $url }}" {{ if hasPrefix $url "http" }}target="_blank" rel="me noopener noreferrer"{{ end }} class="hover:text-accent" aria-label="{{ $name }}">{{ partial "icon.html" $name }}</a>
+{{/* Social links. Context: a links list ([{ twitter = "url" }, ...]) or anything else → site author's links */}}
+{{- $links := . }}
+{{- if not (reflect.IsSlice .) }}{{ $links = (site.Language.Params.author | default site.Params.author).links }}{{ end }}
+{{- range $links }}{{ range $name, $url := . }}
+<a href="{{ $url }}" {{ if strings.Contains $url "://" }}target="_blank" rel="me noopener noreferrer"{{ end }} class="hover:text-accent" aria-label="{{ $name }}" title="{{ $name }}">{{ partial "icon.html" $name }}</a>
 {{- end }}{{ end }}

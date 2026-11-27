@@ -1,7 +1,6 @@
-{{/* Foliogrid related: 2 columns, no thumbnails. Blowfish params: article.showRelatedContent, relatedContentLimit */}}
-{{- $art := site.Params.article | default dict }}
-{{- if ne $art.showRelatedContent false }}
-{{- with first ($art.relatedContentLimit | default 4) (site.RegularPages.Related .) }}
+{{/* Related posts: 2 columns, no thumbnails (article.showRelatedContent, relatedContentLimit) */}}
+{{- if partial "functions/param.html" (dict "page" . "key" "showRelatedContent" "default" false) }}
+{{- with first (partial "functions/param.html" (dict "page" . "key" "relatedContentLimit" "default" 3)) (site.RegularPages.Related .) }}
 <section class="mt-16">
   {{ partial "section-header.html" (dict "title" (i18n "article.related_articles") "header" "modern aligned") }}
   <div class="grid gap-x-10 sm:grid-cols-2 sm:[&>article:nth-child(2)]:pt-0">

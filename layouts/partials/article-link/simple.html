@@ -1,4 +1,4 @@
-{{/* List card: thumbnail left, text right (Foliogrid "list"). dict: page, ratio ("none" hides image), excerpt, size, compact */}}
+{{/* List card: thumbnail left, text right. dict: page, ratio ("none" hides image), excerpt, size */}}
 {{- $p := .page }}
 {{- $ratio := .ratio | default "16/9" }}
 {{- $img := cond (eq $ratio "none") "" (partial "functions/card-image.html" $p) }}

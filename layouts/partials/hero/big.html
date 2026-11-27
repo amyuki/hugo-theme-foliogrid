@@ -1,0 +1,5 @@
+{{/* heroStyle big: centred title, then a container-wide image, columns below */}}
+<div class="mx-auto max-w-site px-6 pt-12">
+  <div class="max-w-4xl mx-auto mb-10">{{ partial "single-header.html" (dict "page" . "center" true) }}</div>
+  {{- with partial "hero/image.html" . }}{{ partial "hero/figure.html" (dict "page" $ "url" . "class" "aspect-video lg:aspect-[21/9]") }}{{ end }}
+</div>

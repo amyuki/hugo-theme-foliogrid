@@ -1,0 +1,14 @@
+{{/* heroStyle thumbAndBackground: background fades into the page, centred title + thumbnail on top.
+     Background: bundle *background* → defaultBackgroundImage; thumbnail: card image. */}}
+{{- $bg := partial "functions/image-url.html" (dict "page" . "globs" (slice "*background*") "fallback" site.Params.defaultBackgroundImage "width" 1600) }}
+{{- $thumb := partial "functions/card-image.html" . }}
+<section class="relative overflow-hidden">
+  {{- with $bg }}
+  <div class="absolute inset-x-0 top-0 h-[520px] overflow-hidden"><img src="{{ . }}" alt="" aria-hidden="true" class="nozoom w-full h-full object-cover blur-[2px] scale-105"></div>
+  <div class="absolute inset-x-0 top-0 h-[520px] bg-linear-to-b from-bg/40 via-bg/80 to-bg"></div>
+  {{- end }}
+  <div class="relative mx-auto max-w-site px-6 pt-20">
+    <div class="max-w-4xl mx-auto mb-10">{{ partial "single-header.html" (dict "page" . "center" true) }}</div>
+    {{- with $thumb }}<div class="max-w-4xl mx-auto shadow-[0_0_32px_rgba(128,128,128,0.25)]">{{ partial "hero/figure.html" (dict "page" $ "url" . "class" "aspect-video") }}</div>{{ end }}
+  </div>
+</section>
