@@ -252,7 +252,9 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-The [release workflow](.github/workflows/release.yml) checks that `assets/css/compiled/main.css` matches a fresh build, then creates the release with generated notes and a zip of the theme. Tags with a hyphen (`v0.2.0-beta`) are marked as pre-releases.
+The [release workflow](.github/workflows/release.yml) checks that `assets/css/compiled/main.css` matches a fresh build, then creates the release with generated notes and a zip of the theme, and publishes `exampleSite/` to GitHub Pages as the [demo](https://amyuki.github.io/hugo-theme-foliogrid/). Tags with a hyphen (`v0.2.0-beta`) are marked as pre-releases and don't update the demo.
+
+The demo needs GitHub Pages enabled once: **Settings → Pages → Source: GitHub Actions**.
 
 ## Credits
 

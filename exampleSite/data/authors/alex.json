@@ -1,0 +1,10 @@
+{
+  "name": "Alex Doe",
+  "image": "/images/camera.jpg",
+  "bio": "Writer, photographer and FolioGrid editor. Stories about places, food and the things we make.",
+  "social": [
+    { "instagram": "https://instagram.com/" },
+    { "github": "https://github.com/" },
+    { "rss": "/index.xml" }
+  ]
+}

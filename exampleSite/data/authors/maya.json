@@ -1,0 +1,9 @@
+{
+  "name": "Maya Lin",
+  "image": "/images/studio.jpg",
+  "bio": "Designer and front-end developer focused on typography, editorial grids and static sites.",
+  "social": [
+    { "github": "https://github.com/" },
+    { "bluesky": "https://bsky.app/" }
+  ]
+}

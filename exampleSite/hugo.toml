@@ -1,0 +1,239 @@
+# FolioGrid example site. Run from this folder:  hugo server --themesDir ../..
+baseURL = "https://example.org/"
+languageCode = "en"
+title = "FolioGrid"
+theme = "hugo-theme-foliogrid"
+enableRobotsTXT = true
+
+[pagination]
+  pagerSize = 9
+
+[taxonomies]
+  tag = "tags"
+  category = "categories"
+  series = "series"
+  author = "authors"
+
+[outputs]
+  home = ["HTML", "RSS", "JSON", "LLMS"]
+
+[markup.goldmark.renderer]
+  unsafe = true
+
+[menus]
+  [[menus.main]]
+    name = "Home"
+    url = "/"
+    weight = 1
+  [[menus.main]]
+    name = "Travel"
+    pageRef = "/categories/travel"
+    weight = 10
+  [[menus.main]]
+    name = "Food"
+    pageRef = "/categories/food"
+    weight = 20
+  [[menus.main]]
+    name = "Topics"
+    identifier = "topics"
+    weight = 30
+  [[menus.main]]
+    name = "Technology"
+    pageRef = "/categories/technology"
+    parent = "topics"
+  [[menus.main]]
+    name = "Design"
+    pageRef = "/categories/design"
+    parent = "topics"
+  [[menus.main]]
+    name = "Culture"
+    pageRef = "/categories/culture"
+    parent = "topics"
+  [[menus.main]]
+    name = "Features"
+    identifier = "features"
+    weight = 35
+  [[menus.main]]
+    name = "All Features"
+    pageRef = "/features"
+    parent = "features"
+    weight = 1
+  [[menus.main]]
+    name = "Shortcodes & UI"
+    pageRef = "/features/shortcodes-ui"
+    parent = "features"
+    weight = 2
+  [[menus.main]]
+    name = "Diagrams, Charts & Math"
+    pageRef = "/features/diagrams-charts-math"
+    parent = "features"
+    weight = 3
+  [[menus.main]]
+    name = "Media, Gallery & Cards"
+    pageRef = "/features/media-and-embeds"
+    parent = "features"
+    weight = 4
+  [[menus.main]]
+    name = "Article Layouts & Series"
+    pageRef = "/features/article-features"
+    parent = "features"
+    weight = 5
+  [[menus.main]]
+    name = "Archive"
+    pageRef = "/archive"
+    parent = "features"
+    weight = 6
+  [[menus.main]]
+    name = "About"
+    pageRef = "/about"
+    weight = 40
+  [[menus.footer]]
+    name = "Features"
+    pageRef = "/features"
+  [[menus.footer]]
+    name = "Archive"
+    pageRef = "/archive"
+  [[menus.footer]]
+    name = "About"
+    pageRef = "/about"
+  [[menus.footer]]
+    name = "Tags"
+    pageRef = "/tags"
+
+[params]
+  description = "A minimalist, grid-based magazine theme for Hugo."
+  mainSections = ["posts"]
+  enableSearch = true
+  enableCodeCopy = true
+  defaultAppearance = "light"
+  autoSwitchAppearance = true
+  defaultFeaturedImage = "/images/city.jpg"
+  defaultBackgroundImage = "/images/mountain.jpg"
+
+  [params.author]
+    name = "Alex Doe"
+    image = "/images/camera.jpg"
+    headline = "Writer & Photographer"
+    bio = "Stories about places, food and the things we make."
+    links = [{ instagram = "https://instagram.com/" }, { github = "https://github.com/" }, { rss = "/index.xml" }]
+
+  [params.header]
+    layout = "fixed-fill"
+
+  [params.article]
+    showHero = true
+    heroStyle = "background"
+    showBreadcrumbs = true
+    showDateUpdated = true
+    showReadingProgress = true
+    showRelatedContent = true
+    showTaxonomies = true
+    showZenMode = true
+    showAuthorsBadges = true
+    sharingLinks = ["twitter", "bluesky", "mastodon", "linkedin", "reddit", "email"]
+
+  [params.list]
+    showSummary = true
+    showCards = true
+    cardView = true
+
+  [params.taxonomy]
+    orderByCount = true
+
+  [params.homepage]
+    layout = "magazine"
+
+    [[params.homepage.sections]]
+      type = "grid-boxed-3"
+      tags = ["Featured"]
+      header = "none"
+
+    [[params.homepage.sections]]
+      type = "columns"
+      [[params.homepage.sections.main]]
+        type = "list-reverse"
+        categories = ["travel"]
+        posts = 2
+        title = "Travel"
+        url = "/categories/travel/"
+      [[params.homepage.sections.main]]
+        type = "list-2"
+        categories = ["travel"]
+        posts = 2
+        offset = 2
+        ratio = "none"
+        title = "More Travel"
+        header = "minimal aligned"
+      [[params.homepage.sections.side]]
+        type = "list"
+        posts = 5
+        offset = 3
+        ratio = "none"
+        title = "Latest"
+
+    [[params.homepage.sections]]
+      type = "grid-overlay-3"
+      categories = ["food"]
+      band = "light"
+      header = "boxed"
+      title = "Food"
+      url = "/categories/food/"
+
+    [[params.homepage.sections]]
+      type = "grid-3"
+      categories = ["technology"]
+      title = "Technology"
+      url = "/categories/technology/"
+
+    [[params.homepage.sections]]
+      type = "grid-boxed-3"
+      categories = ["design", "culture"]
+      band = "dark"
+      header = "boxed"
+      title = "Design & Culture"
+
+    [[params.homepage.sections]]
+      type = "banners"
+      [[params.homepage.sections.items]]
+        title = "Travel"
+        subtitle = "Explore"
+        url = "/categories/travel/"
+        image = "/images/train.jpg"
+      [[params.homepage.sections.items]]
+        title = "Food"
+        subtitle = "Taste"
+        url = "/categories/food/"
+        image = "/images/pasta.jpg"
+      [[params.homepage.sections.items]]
+        title = "Design"
+        subtitle = "Make"
+        url = "/categories/design/"
+        image = "/images/studio.jpg"
+      [[params.homepage.sections.items]]
+        title = "Features"
+        subtitle = "Showcase"
+        url = "/features/"
+        image = "/images/books.jpg"
+
+  [params.sidebar]
+    position = "right"
+    [[params.sidebar.widgets]]
+      type = "about"
+    [[params.sidebar.widgets]]
+      type = "terms"
+      taxonomy = "categories"
+    [[params.sidebar.widgets]]
+      type = "tag-cloud"
+
+  [[params.footer.columns]]
+    title = "Travel"
+    categories = ["travel"]
+    url = "/categories/travel/"
+  [[params.footer.columns]]
+    title = "Food"
+    categories = ["food"]
+    url = "/categories/food/"
+  [[params.footer.columns]]
+    title = "Culture"
+    categories = ["culture"]
+    url = "/categories/culture/"
