@@ -1,0 +1,4 @@
+{{/* Term chip with optional count (taxonomy.showTermCount). Context: taxonomy entry */}}
+<a href="{{ .Page.RelPermalink }}" class="px-4 py-2 border border-line font-heading font-semibold text-sm text-head hover:bg-head hover:text-bg">
+  {{ .Page.LinkTitle }}{{ if partial "functions/param.html" (dict "section" "taxonomy" "key" "showTermCount" "default" true) }}<span class="ms-2 text-muted">{{ .Count }}</span>{{ end }}
+</a>

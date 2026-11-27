@@ -1,8 +1,47 @@
-{{- $pages := .RegularPages }}
-{{- if .IsSection }}{{ $pages = .RegularPagesRecursive }}{{ end }}
-{{- with (.Paginate $pages).Pages }}
-<div class="flex flex-col">{{ range . }}{{ partial "article-link/simple.html" (dict "page" . "excerpt" 120) }}{{ end }}</div>
-{{ partial "pagination.html" $ }}
-{{- else }}
-<p class="text-muted">{{ i18n "list.no_articles" }}</p>
+{{/* Post list for section and term pages. dict: page, scope ("list" | "term"), pages.
+     Params (<scope>.*): cardView, cardViewScreenWidth, groupByYear, orderByWeight (list only), cardStyle ("plain" | "boxed" | "overlay").
+     list.* also: showSummary, showCards, constrainItemsWidth. */}}
+{{- $p := .page }}{{ $scope := .scope }}
+{{- $P := dict "page" $p "section" $scope }}
+{{- $L := dict "page" $p "section" "list" }}
+{{- $cardView := partial "functions/param.html" (merge $P (dict "key" "cardView" "default" false)) }}
+{{- $wide := and $cardView (partial "functions/param.html" (merge $P (dict "key" "cardViewScreenWidth" "default" false))) }}
+{{- $byWeight := and (eq $scope "list") (partial "functions/param.html" (merge $P (dict "key" "orderByWeight" "default" false))) }}
+{{- $byYear := and (not $byWeight) (partial "functions/param.html" (merge $P (dict "key" "groupByYear" "default" (eq $scope "list")))) }}
+{{- $cardStyle := partial "functions/param.html" (merge $P (dict "key" "cardStyle" "default" "plain")) }}
+{{- $summary := partial "functions/param.html" (merge $L (dict "key" "showSummary" "default" false)) }}
+{{- $boxed := partial "functions/param.html" (merge $L (dict "key" "showCards" "default" false)) }}
+{{- $narrow := partial "functions/param.html" (merge $L (dict "key" "constrainItemsWidth" "default" false)) }}
+
+{{- $pages := .pages }}
+{{- if $byWeight }}{{ $pages = $pages.ByWeight }}{{ end }}
+
+{{- define "partials/inline/list-items.html" }}{{/* dict: pages, cardView, wide, cardStyle, summary, boxed, narrow */}}
+  {{- if .cardView }}
+  <div class="grid gap-x-6 gap-y-10 sm:grid-cols-2 {{ if .wide }}lg:grid-cols-3{{ end }}">
+    {{- range .pages }}
+      {{- if eq $.cardStyle "overlay" }}{{ partial "article-link/overlay.html" (dict "page" . "ratio" "3/4") }}
+      {{- else }}{{ partial "article-link/card.html" (dict "page" . "style" $.cardStyle "excerpt" (cond $.summary 100 0)) }}{{ end }}
+    {{- end }}
+  </div>
+  {{- else }}
+  <div class="flex flex-col {{ if .boxed }}gap-6{{ end }} {{ if .narrow }}max-w-prose{{ end }}">
+    {{- range .pages }}{{ partial "article-link/simple.html" (dict "page" . "excerpt" (cond $.summary 120 0) "boxed" $.boxed) }}{{ end }}
+  </div>
+  {{- end }}
 {{- end }}
+
+{{- $opts := dict "cardView" $cardView "wide" $wide "cardStyle" $cardStyle "summary" $summary "boxed" $boxed "narrow" $narrow }}
+{{- if not $pages }}
+  <p class="py-8 text-muted">{{ i18n "list.no_articles" | emojify }}</p>
+{{- else if $byYear }}
+  {{- range ($p.Paginate ($pages.GroupByDate "2006")).PageGroups }}
+  <section class="mb-14 last:mb-0">
+    {{ partial "section-header.html" (dict "title" .Key "header" "modern aligned") }}
+    {{ partial "inline/list-items.html" (merge $opts (dict "pages" .Pages)) }}
+  </section>
+  {{- end }}
+{{- else }}
+  {{ partial "inline/list-items.html" (merge $opts (dict "pages" ($p.Paginate $pages).Pages)) }}
+{{- end }}
+{{ partial "pagination.html" $p }}

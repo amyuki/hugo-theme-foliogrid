@@ -1,0 +1,29 @@
+{{/* Archive header for list / term / taxonomy pages: label, title, count, description, content.
+     dict: page, scope ("list" | "term" | "taxonomy"), count (number shown under the title, 0 = hide), label.
+     <scope>.showHero: background / thumbAndBackground → image behind the header; basic / big → wide image below it. */}}
+{{- $p := .page }}{{ $P := dict "page" $p "section" .scope }}
+{{- $img := "" }}{{ $style := "" }}
+{{- if partial "functions/param.html" (merge $P (dict "key" "showHero" "default" false)) }}
+  {{- $style = partial "functions/param.html" (merge $P (dict "key" "heroStyle" "default" "basic")) }}
+  {{- $img = partial "hero/image.html" $p }}
+{{- end }}
+{{- $bg := and $img (in (slice "background" "thumbAndBackground") $style) }}
+<header class="relative border-b border-line {{ if $bg }}band-dark flex items-center min-h-[360px] bg-[#111] border-0{{ end }}">
+  {{- if $bg }}
+  <img src="{{ $img }}" alt="" aria-hidden="true" class="nozoom absolute inset-0 w-full h-full object-cover">
+  <div class="absolute inset-0 bg-black/60"></div>
+  {{- end }}
+  <div class="relative w-full mx-auto max-w-site px-6 py-14 text-center">
+    {{- if partial "functions/param.html" (merge $P (dict "key" "showBreadcrumbs" "default" false)) }}
+      <div class="[&_ol]:justify-center">{{ partial "breadcrumbs.html" $p }}</div>
+    {{- end }}
+    {{- with .label }}<p class="fg-cat">{{ . }}</p>{{ end }}
+    <h1 class="text-3xl md:text-4xl mt-2">{{ $p.Title | emojify }}</h1>
+    {{- with .count }}<p class="fg-meta justify-center mt-3">{{ i18n "foliogrid.posts_count" . }}</p>{{ end }}
+    {{- with $p.Description }}<p class="mt-4 max-w-2xl mx-auto text-muted">{{ . | markdownify }}</p>{{ end }}
+    {{- with $p.Content }}<div class="article-content mt-6 max-w-2xl mx-auto text-left">{{ . }}</div>{{ end }}
+  </div>
+</header>
+{{- if and $img (not $bg) }}
+<div class="mx-auto max-w-site px-6 pt-12">{{ partial "hero/figure.html" (dict "page" $p "url" $img "class" "aspect-video lg:aspect-[21/9]") }}</div>
+{{- end }}

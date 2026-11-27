@@ -1,11 +1,12 @@
 {{ define "main" }}
-<header class="border-b border-line">
-  <div class="mx-auto max-w-site px-6 py-12 text-center">
-    {{- if eq .Kind "term" }}<p class="fg-cat">{{ (site.GetPage (printf "/%s" .Data.Plural)).Title }}</p>{{ end }}
-    <h1 class="text-4xl mt-2">{{ .Title }}</h1>
-    {{- with .Description }}<p class="mt-3 text-muted max-w-2xl mx-auto">{{ . | markdownify }}</p>{{ end }}
-    {{- with .Content }}<div class="article-content mt-6 max-w-2xl mx-auto text-left">{{ . }}</div>{{ end }}
-  </div>
-</header>
-{{ partial "with-sidebar.html" (dict "page" . "body" (partial "list-body.html" .)) }}
+{{- $scope := cond (eq .Kind "term") "term" "list" }}
+{{- $pages := cond .IsSection .RegularPagesRecursive .Pages }}
+{{- $label := cond (eq .Kind "term") (site.GetPage (printf "/%s" .Data.Plural)).Title (i18n "foliogrid.browsing") }}
+{{ partial "list-header.html" (dict "page" . "scope" $scope "count" (len $pages) "label" $label) }}
+{{- $P := dict "page" . "section" $scope }}
+{{- $full := and (partial "functions/param.html" (merge $P (dict "key" "cardView" "default" false))) (partial "functions/param.html" (merge $P (dict "key" "cardViewScreenWidth" "default" false))) }}
+{{- $toc := partial "toc.html" (dict "page" . "id" "TableOfContents" "section" $scope) | strings.TrimSpace }}
+{{- $aside := "" }}
+{{- with $toc }}{{ $aside = printf "%s%s" (partial "section-header.html" (dict "title" (i18n "article.table_of_contents") "header" "modern aligned")) . | safeHTML }}{{ end }}
+{{ partial "with-sidebar.html" (dict "page" . "full" $full "aside" $aside "body" (partial "list-body.html" (dict "page" . "scope" $scope "pages" $pages))) }}
 {{ end }}

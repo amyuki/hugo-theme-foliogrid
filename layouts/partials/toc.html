@@ -1,7 +1,7 @@
-{{/* Table of contents (article.showTableOfContents, params.smartTOC). dict: page, id ("TableOfContents" | "TableOfContentsMobile").
+{{/* Table of contents (<section>.showTableOfContents, params.smartTOC). dict: page, id ("TableOfContents" | "TableOfContentsMobile"), section (default "article").
      Returns "" when disabled or the page has no headings. */}}
 {{- $p := .page }}
-{{- if and (partial "functions/param.html" (dict "page" $p "key" "showTableOfContents" "default" false)) (in $p.TableOfContents "<ul") }}
+{{- if and (partial "functions/param.html" (dict "page" $p "section" .section "key" "showTableOfContents" "default" false)) (in $p.TableOfContents "<ul") }}
 <div data-toc class="fg-toc font-heading text-sm"{{ if site.Params.smartTOC }} data-smart{{ end }}{{ if site.Params.smartTOCHideUnfocusedChildren }} data-collapse{{ end }}>
   {{ replace $p.TableOfContents `id="TableOfContents"` (printf `id="%s" aria-label="%s"` .id (i18n "article.table_of_contents")) | safeHTML }}
 </div>

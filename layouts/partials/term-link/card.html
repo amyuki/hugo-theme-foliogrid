@@ -1,0 +1,11 @@
+{{/* Term tile: latest post image behind the term name and count. Context: taxonomy entry (.Page, .Count, .Pages) */}}
+{{- $img := "" }}
+{{- with index (.Pages.ByDate.Reverse) 0 }}{{ $img = partial "functions/card-image.html" . }}{{ end }}
+<a href="{{ .Page.RelPermalink }}" class="group relative flex flex-col justify-end p-5 aspect-[4/3] overflow-hidden bg-head">
+  {{- with $img }}<img src="{{ . }}" alt="" loading="lazy" class="nozoom absolute inset-0 w-full h-full object-cover opacity-70 transition duration-500 group-hover:scale-105 group-hover:opacity-50">{{ end }}
+  <span class="absolute inset-0 bg-linear-to-t from-black/80 to-transparent"></span>
+  <span class="relative font-heading font-bold text-xl text-white">{{ .Page.LinkTitle }}</span>
+  {{- if partial "functions/param.html" (dict "section" "taxonomy" "key" "showTermCount" "default" true) }}
+  <span class="relative mt-1 font-heading font-semibold text-xs uppercase tracking-widest text-white/80">{{ i18n "foliogrid.posts_count" .Count }}</span>
+  {{- end }}
+</a>

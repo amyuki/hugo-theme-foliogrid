@@ -17,7 +17,7 @@
 {{- if and (partial "functions/param.html" (merge $P (dict "key" "showDateUpdated" "default" false))) (gt $p.Lastmod.Year 1) (ne (partial "functions/date.html" $p.Date) (partial "functions/date.html" $p.Lastmod)) }}
   {{- $items = $items | append (printf `<time datetime="%s">%s</time>` ($p.Lastmod.Format "2006-01-02T15:04:05Z07:00") (i18n "article.date_updated" (dict "Date" (partial "functions/date.html" $p.Lastmod)))) }}
 {{- end }}
-{{- if and (partial "functions/param.html" (merge $P (dict "key" "showWordCount" "default" false))) $p.WordCount }}
+{{- if and (partial "functions/param.html" (merge $P (dict "key" "showWordCount" "default" true))) $p.WordCount }}
   {{- $items = $items | append (printf `<span>%s</span>` (i18n "article.word_count" $p.WordCount)) }}
 {{- end }}
 {{- if and (partial "functions/param.html" (merge $P (dict "key" "showReadingTime" "default" true))) $p.ReadingTime }}
@@ -25,7 +25,7 @@
 {{- end }}
 {{- if and $single (partial "functions/param.html" (merge $P (dict "key" "showEdit" "default" false))) }}
   {{- $url := partial "functions/param.html" (merge $P (dict "key" "editURL" "default" "#")) }}
-  {{- if and (partial "functions/param.html" (merge $P (dict "key" "editAppendPath" "default" false))) $p.File }}
+  {{- if and (partial "functions/param.html" (merge $P (dict "key" "editAppendPath" "default" true))) $p.File }}
     {{- $url = printf "%s/%s" (strings.TrimSuffix "/" $url) (path.Join $p.File.Path) }}
   {{- end }}
   {{- $items = $items | append (printf `<a href="%s" target="_blank" rel="noopener noreferrer" title="%s" class="text-sm">%s</a>` $url (i18n "article.edit_title") (partial "icon.html" "pencil")) }}

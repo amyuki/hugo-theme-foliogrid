@@ -125,3 +125,6 @@ foliogrid:
   next_post: "下一篇"
   share: "分享"
   comments: "留言"
+  browsing: "瀏覽"
+  posts_count:
+    other: "{{ .Count }} 篇文章"

@@ -1,9 +1,9 @@
-{{/* List card: thumbnail left, text right. dict: page, ratio ("none" hides image), excerpt, size */}}
+{{/* List card: thumbnail left, text right. dict: page, ratio ("none" hides image), excerpt, size, boxed (bool: card panel, list.showCards) */}}
 {{- $p := .page }}
 {{- $ratio := .ratio | default "16/9" }}
 {{- $img := cond (eq $ratio "none") "" (partial "functions/card-image.html" $p) }}
 {{- $size := index (dict "sm" "text-base" "md" "text-xl" "lg" "text-2xl") (.size | default "md") }}
-<article class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-8 py-6 first:pt-0 last:pb-0 border-b last:border-0 border-line">
+<article class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-8 {{ if .boxed }}p-5 bg-card shadow-[0_0_32px_rgba(128,128,128,0.15)]{{ else }}py-6 first:pt-0 last:pb-0 border-b last:border-0 border-line{{ end }}">
   {{- with $img }}
   <a href="{{ $p.RelPermalink }}" class="fg-pic sm:w-2/5 shrink-0" style="{{ printf "aspect-ratio: %s" ($ratio) | safeCSS }}"><img src="{{ . }}" alt="{{ $p.Title }}" loading="lazy" decoding="async"></a>
   {{- end }}

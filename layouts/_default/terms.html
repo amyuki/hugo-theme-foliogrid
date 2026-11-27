@@ -1,12 +1,13 @@
 {{ define "main" }}
+{{/* Taxonomy page (taxonomy.*): cardView → image tiles, else chips. taxonomy.orderByCount sorts by post count (default: by name). */}}
+{{- $P := dict "page" . "section" "taxonomy" }}
+{{ partial "list-header.html" (dict "page" . "scope" "taxonomy") }}
+{{- $terms := cond (partial "functions/param.html" (merge $P (dict "key" "orderByCount" "default" false))) .Data.Terms.ByCount .Data.Terms.Alphabetical }}
 <div class="mx-auto max-w-site px-6 py-12">
-  <h1 class="text-4xl text-center mb-10">{{ .Title }}</h1>
-  <div class="flex flex-wrap justify-center gap-3">
-    {{- range .Data.Terms.ByCount }}
-    <a href="{{ .Page.RelPermalink }}" class="px-4 py-2 border border-line font-heading font-semibold text-sm text-head hover:bg-head hover:text-bg">
-      {{ .Page.LinkTitle }} <span class="ml-1 text-muted">{{ .Count }}</span>
-    </a>
-    {{- end }}
-  </div>
+  {{- if partial "functions/param.html" (merge $P (dict "key" "cardView" "default" false)) }}
+  <div class="grid gap-6 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">{{ range $terms }}{{ partial "term-link/card.html" . }}{{ end }}</div>
+  {{- else }}
+  <div class="flex flex-wrap justify-center gap-3">{{ range $terms }}{{ partial "term-link/text.html" . }}{{ end }}</div>
+  {{- end }}
 </div>
 {{ end }}
