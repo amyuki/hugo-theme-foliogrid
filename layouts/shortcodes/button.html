@@ -1,3 +1,8 @@
+{{- /* button: href | pageRef, target, rel, icon (icon name, shown before the text). Inner = label (an inline icon shortcode also aligns).
+     Several buttons side by side: wrap them in the buttons shortcode. */ -}}
 {{- $href := .Get "href" }}{{ with .Get "pageRef" }}{{ $href = relref $.Page . }}{{ end -}}
-<a role="button" class="not-prose inline-block px-6 py-3 bg-btn !text-white !no-underline font-heading font-semibold uppercase text-sm hover:opacity-80"
-  {{- with $href }} href="{{ . }}"{{ end }}{{ with .Get "target" }} target="{{ . }}"{{ end }}{{ with .Get "rel" }} rel="{{ . }}"{{ end }}>{{ .Inner }}</a>
+{{- $rel := .Get "rel" | default (cond (eq (.Get "target") "_blank") "noopener" "") -}}
+<a role="button" class="not-prose inline-flex items-center justify-center gap-2 px-6 py-3 bg-btn text-white! no-underline! font-heading font-semibold uppercase text-sm leading-none hover:opacity-80 [&_.icon]:align-middle"
+  {{- with $href }} href="{{ . }}"{{ end }}{{ with .Get "target" }} target="{{ . }}"{{ end }}{{ with $rel }} rel="{{ . }}"{{ end }}>
+  {{- with .Get "icon" }}{{ partial "icon.html" . }}{{ end }}{{ .Inner | strings.TrimSpace }}</a>
+{{- /* trim */ -}}

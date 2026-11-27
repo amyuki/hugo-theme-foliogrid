@@ -1,5 +1,5 @@
 {{/* Archive header for list / term / taxonomy pages: label, title, count, description, content.
-     dict: page, scope ("list" | "term" | "taxonomy"), count (number shown under the title, 0 = hide), label.
+     dict: page, scope ("list" | "term" | "taxonomy"), count (number shown under the title, 0 = hide), label, content (false = leave .Content out).
      <scope>.showHero: background / thumbAndBackground → image behind the header; basic / big → wide image below it. */}}
 {{- $p := .page }}{{ $P := dict "page" $p "section" .scope }}
 {{- $img := "" }}{{ $style := "" }}
@@ -21,7 +21,7 @@
     <h1 class="text-3xl md:text-4xl mt-2">{{ $p.Title | emojify }}</h1>
     {{- with .count }}<p class="fg-meta justify-center mt-3">{{ i18n "foliogrid.posts_count" . }}</p>{{ end }}
     {{- with $p.Description }}<p class="mt-4 max-w-2xl mx-auto text-muted">{{ . | markdownify }}</p>{{ end }}
-    {{- with $p.Content }}<div class="article-content mt-6 max-w-2xl mx-auto text-left">{{ . }}</div>{{ end }}
+    {{- if ne .content false }}{{ with $p.Content }}<div class="article-content mt-6 max-w-2xl mx-auto text-left">{{ . }}</div>{{ end }}{{ end }}
   </div>
 </header>
 {{- if and $img (not $bg) }}

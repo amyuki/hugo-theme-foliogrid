@@ -15,9 +15,13 @@
   on("[data-drawer-open]", () => setMenu(!root.classList.contains("drawer-open")));
   on("[data-drawer-close],[data-drawer-backdrop]", () => setMenu(false));
 
-  // Scroll state: .scrolled shrinks / fills fixed headers, .scrolled-far shows the scroll-to-top button
+  // Scroll state: .scrolled shrinks / fills fixed headers, .scrolled-far shows the scroll-to-top button.
+  // Hysteresis (on past 64px, off under 8px): the shrinking sticky header moves the page up 24px and scroll
+  // anchoring shifts scrollY by the same amount, so a single threshold would flip the class back and forth.
   const onScroll = () => {
-    root.classList.toggle("scrolled", scrollY > 8);
+    const on = root.classList.contains("scrolled");
+    if (!on && scrollY > 64) root.classList.add("scrolled");
+    else if (on && scrollY < 8) root.classList.remove("scrolled");
     root.classList.toggle("scrolled-far", scrollY > 600);
   };
   addEventListener("scroll", onScroll, { passive: true });

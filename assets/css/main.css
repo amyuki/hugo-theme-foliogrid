@@ -15,6 +15,7 @@
   --c-btn: #050505;
   --c-line: rgba(128, 128, 128, 0.15);
   --c-card: #ffffff;
+  --font-cjk: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC";
 }
 .dark,
 .band-dark {
@@ -40,9 +41,11 @@
   --color-card: var(--c-card);
 }
 @theme {
-  --font-heading: "Montserrat", ui-sans-serif, system-ui, sans-serif;
-  --font-title: "Archivo", "Montserrat", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Roboto", ui-sans-serif, system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  /* Latin fonts first, then --font-cjk (params.cjkFont): CJK characters fall through to it, while
+     Latin letters and punctuation (incl. ' ‘ ’) stay in the Latin font. */
+  --font-heading: "Montserrat", var(--font-cjk), ui-sans-serif, system-ui, sans-serif;
+  --font-title: "Archivo", "Montserrat", var(--font-cjk), ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Roboto", var(--font-cjk), ui-sans-serif, system-ui, sans-serif;
   --container-site: 1140px;
 }
 
@@ -90,6 +93,7 @@
   /* Article body */
   .article-content { @apply text-base leading-[1.9] text-body; }
   .article-content > * + * { @apply mt-5; }
+  .article-content > :first-child { @apply mt-0; }
   .article-content h2 { @apply text-2xl mt-10; }
   .article-content h3 { @apply text-xl mt-8; }
   .article-content h4 { @apply text-lg mt-6; }

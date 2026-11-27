@@ -1,6 +1,16 @@
 {{ define "main" }}
 {{- $scope := cond (eq .Kind "term") "term" "list" }}
 {{- $pages := cond .IsSection .RegularPagesRecursive .Pages }}
+{{- /* A section with content but no pages (about, privacy policy, …) reads as a static page:
+     plain header, content in the main column, article TOC (article.showTableOfContents) in the sidebar. */}}
+{{- $static := and (eq .Kind "section") (not $pages) (ne (strings.TrimSpace .Content) "") }}
+{{- if $static }}
+{{ partial "list-header.html" (dict "page" . "scope" $scope "content" false) }}
+{{- $toc := partial "toc.html" (dict "page" . "id" "TableOfContents") | strings.TrimSpace }}
+{{- $aside := "" }}
+{{- with $toc }}{{ $aside = printf "%s%s" (partial "section-header.html" (dict "title" (i18n "article.table_of_contents") "header" "modern aligned")) . | safeHTML }}{{ end }}
+{{ partial "with-sidebar.html" (dict "page" . "aside" $aside "body" (printf `<div class="article-content">%s</div>` .Content | safeHTML)) }}
+{{- else }}
 {{- $label := cond (eq .Kind "term") (site.GetPage (printf "/%s" .Data.Plural)).Title (i18n "foliogrid.browsing") }}
 {{ partial "list-header.html" (dict "page" . "scope" $scope "count" (len $pages) "label" $label) }}
 {{- $P := dict "page" . "section" $scope }}
@@ -9,4 +19,5 @@
 {{- $aside := "" }}
 {{- with $toc }}{{ $aside = printf "%s%s" (partial "section-header.html" (dict "title" (i18n "article.table_of_contents") "header" "modern aligned")) . | safeHTML }}{{ end }}
 {{ partial "with-sidebar.html" (dict "page" . "full" $full "aside" $aside "body" (partial "list-body.html" (dict "page" . "scope" $scope "pages" $pages))) }}
+{{- end }}
 {{ end }}

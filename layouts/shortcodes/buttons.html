@@ -1,0 +1,5 @@
+{{- /* buttons: lay out button shortcodes side by side, wrapping on small screens.
+     align: "center" (default) | "start" | "end" */ -}}
+<div class="not-prose flex flex-wrap items-center gap-4 {{ index (dict "start" "justify-start" "end" "justify-end") (.Get "align" | default "center") | default "justify-center" }}">
+  {{- .Inner -}}
+</div>
