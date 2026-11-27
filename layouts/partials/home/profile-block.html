@@ -1,0 +1,12 @@
+{{/* Author block for homepage layouts: avatar, name (author.name, else site title), headline, social links.
+     dict: page, align ("center" | "left") */}}
+{{- $a := site.Language.Params.author | default site.Params.author | default dict }}
+{{- $center := ne .align "left" }}
+<div class="flex flex-col {{ if $center }}items-center text-center{{ else }}items-start text-left{{ end }}">
+  {{- with partial "functions/avatar.html" (dict "src" $a.image "size" 288) }}
+  <img src="{{ . }}" alt="{{ $a.name }}" class="nozoom size-32 md:size-36 rounded-full object-cover mb-6 shadow-[0_0_32px_rgba(128,128,128,0.25)]">
+  {{- end }}
+  <h1 class="fg-post-title text-3xl md:text-5xl">{{ $a.name | default site.Title }}</h1>
+  {{- with $a.headline }}<p class="mt-3 font-heading font-semibold text-xs uppercase tracking-[0.2em] text-accent">{{ . | markdownify }}</p>{{ end }}
+  {{- with $a.links }}<div class="mt-5 flex flex-wrap gap-4 text-lg text-head {{ if $center }}justify-center{{ end }}">{{ partial "author-links.html" . }}</div>{{ end }}
+</div>

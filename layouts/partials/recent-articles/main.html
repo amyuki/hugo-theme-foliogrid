@@ -1,0 +1,24 @@
+{{/* Recent posts under non-magazine homepage layouts. homepage.*: showRecent, showRecentItems (5),
+     cardView, cardViewScreenWidth, showMoreLink, showMoreLinkDest ("/posts/"). Summaries follow list.showSummary. */}}
+{{- $h := site.Params.homepage | default dict }}
+{{- if $h.showRecent }}
+{{- $pages := first ($h.showRecentItems | default 5) (where site.RegularPages "Section" "in" site.MainSections) }}
+{{- $summary := partial "functions/param.html" (dict "section" "list" "key" "showSummary" "default" false) }}
+<section class="mx-auto {{ if and $h.cardView $h.cardViewScreenWidth }}max-w-[1600px]{{ else }}max-w-site{{ end }} px-6 py-12">
+  {{ partial "section-header.html" (dict "title" (i18n "shortcode.recent_articles") "header" "modern aligned") }}
+  {{- if $h.cardView }}
+  <div class="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 {{ if $h.cardViewScreenWidth }}xl:grid-cols-4{{ end }}">
+    {{- range $pages }}{{ partial "article-link/card.html" (dict "page" . "excerpt" (cond $summary 100 0)) }}{{ end }}
+  </div>
+  {{- else }}
+  <div class="flex flex-col max-w-4xl">
+    {{- range $pages }}{{ partial "article-link/simple.html" (dict "page" . "excerpt" (cond $summary 120 0)) }}{{ end }}
+  </div>
+  {{- end }}
+  {{- if $h.showMoreLink }}
+  <div class="mt-12 text-center">
+    <a href="{{ $h.showMoreLinkDest | default "/posts/" | relLangURL }}" class="inline-block px-8 py-3 bg-btn text-white font-heading font-semibold uppercase text-sm hover:opacity-80">{{ i18n "recent.show_more" | markdownify }}</a>
+  </div>
+  {{- end }}
+</section>
+{{- end }}

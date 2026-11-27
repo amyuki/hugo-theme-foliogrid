@@ -7,9 +7,25 @@
     localStorage.setItem("appearance", root.classList.toggle("dark") ? "dark" : "light");
   });
 
-  // Drawer
-  on("[data-drawer-open]", () => root.classList.add("drawer-open"));
-  on("[data-drawer-close],[data-drawer-backdrop]", () => root.classList.remove("drawer-open"));
+  // Small-screen menu (drawer / fullscreen / dropdown)
+  const setMenu = (open) => {
+    root.classList.toggle("drawer-open", open);
+    document.querySelectorAll("[data-drawer-open]").forEach((b) => b.setAttribute("aria-expanded", open));
+  };
+  on("[data-drawer-open]", () => setMenu(!root.classList.contains("drawer-open")));
+  on("[data-drawer-close],[data-drawer-backdrop]", () => setMenu(false));
+
+  // Scroll state: .scrolled shrinks / fills fixed headers, .scrolled-far shows the scroll-to-top button
+  const onScroll = () => {
+    root.classList.toggle("scrolled", scrollY > 8);
+    root.classList.toggle("scrolled-far", scrollY > 600);
+  };
+  addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+  on("[data-scroll-top]", (e) => {
+    e.preventDefault();
+    scrollTo({ top: 0 });
+  });
 
   // Search overlay (Fuse.js over index.json)
   const box = document.getElementById("search-overlay");
@@ -68,7 +84,7 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       close();
-      root.classList.remove("drawer-open");
+      setMenu(false);
     } else if (e.key === "/" && box && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
       e.preventDefault();
       open();

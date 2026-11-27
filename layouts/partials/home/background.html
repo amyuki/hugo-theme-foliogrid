@@ -1,0 +1,15 @@
+{{/* homepage.layout = "background": wide image fading into the page, author block on top */}}
+{{- $img := partial "home/image.html" . }}
+<section class="relative overflow-hidden min-h-[560px]">
+  {{- with $img }}
+  <div class="absolute inset-0">
+    <img src="{{ . }}" alt="" aria-hidden="true" loading="eager" fetchpriority="high" class="nozoom w-full h-full object-cover">
+    <div class="absolute inset-0 bg-linear-to-b from-bg/30 via-bg/70 to-bg"></div>
+  </div>
+  {{- end }}
+  <div class="relative mx-auto max-w-3xl px-6 pt-28 pb-8">
+    {{ partial "home/profile-block.html" (dict "page" .) }}
+    {{- with .Content }}<div class="article-content mt-10">{{ . }}</div>{{ end }}
+  </div>
+</section>
+{{ partial "recent-articles/main.html" . }}

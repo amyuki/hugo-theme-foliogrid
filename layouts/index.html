@@ -1,4 +1,6 @@
 {{ define "main" }}
+  {{- /* homepage.layout: magazine (default) | page | profile | hero | card | background | landing | custom.
+         "custom" renders the site's own partials/home/custom.html. */ -}}
   {{- $layout := site.Params.homepage.layout | default "magazine" }}
   {{- if not (templates.Exists (printf "partials/home/%s.html" $layout)) }}{{ $layout = "magazine" }}{{ end }}
   {{- partial (printf "home/%s.html" $layout) . }}

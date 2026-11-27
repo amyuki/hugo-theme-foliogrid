@@ -1,0 +1,2 @@
+{{/* Homepage image URL: homepage.homepageImage → defaultBackgroundImage (resized). Context: home page */}}
+{{- return partial "functions/image-url.html" (dict "page" . "fallback" (site.Params.homepage.homepageImage | default site.Params.defaultBackgroundImage) "width" 1600) }}

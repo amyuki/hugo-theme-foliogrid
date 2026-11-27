@@ -1,6 +1,9 @@
-{{/* Footer: dark, optional post columns (params.footer.columns = [{title, tags, posts}]), copyright bar */}}
+{{/* Footer: dark, optional post columns (params.footer.columns = [{title, tags, posts, url}]), then a bar with
+     copyright (footer.showCopyright; params.copyright, "{ year }" is replaced), footer menu (footer.showMenu),
+     appearance switch (footer.showAppearanceSwitcher) and theme attribution (footer.showThemeAttribution). */}}
+{{- $f := site.Params.footer | default dict }}
 <footer class="band-dark bg-[#111] text-body mt-16">
-  {{- with site.Params.footer.columns }}
+  {{- with $f.columns }}
   <div class="mx-auto max-w-site px-6 py-14 grid gap-12 {{ index (dict "1" "" "2" "md:grid-cols-2" "3" "md:grid-cols-3" "4" "md:grid-cols-4") (string (len .)) }}">
     {{- range . }}
     <section>
@@ -11,7 +14,7 @@
           {{- with partial "functions/card-image.html" . }}<a href="{{ $p.RelPermalink }}" class="fg-pic size-20 shrink-0"><img src="{{ . }}" alt="" loading="lazy"></a>{{ end }}
           <div>
             <h3 class="fg-post-title text-sm"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
-            <time class="fg-meta mt-1">{{ .Date | time.Format (site.Language.Params.dateFormat | default ":date_long") }}</time>
+            <time class="fg-meta mt-1">{{ partial "functions/date.html" .Date }}</time>
           </div>
         </article>
         {{- end }}
@@ -22,12 +25,35 @@
   {{- end }}
   <div class="border-t border-line">
     <div class="mx-auto max-w-site px-6 py-6 flex flex-col md:flex-row gap-4 items-center justify-between font-heading text-xs">
-      <p>{{ with site.Copyright }}{{ . | markdownify }}{{ else }}&copy; {{ now.Year }} {{ site.Title }}{{ end }}</p>
-      {{- if ne site.Params.footer.showMenu false }}
-      <nav class="flex flex-wrap gap-x-5 gap-y-2 uppercase font-semibold">
-        {{- range site.Menus.footer }}<a href="{{ .URL }}" class="hover:text-accent">{{ .Name }}</a>{{ end }}
-      </nav>
-      {{- end }}
+      <div class="flex flex-col gap-1 items-center md:items-start">
+        {{- if ne $f.showCopyright false }}
+        <p>
+          {{- with site.Params.copyright | default site.Copyright }}{{ replace . "{ year }" (string now.Year) | markdownify }}
+          {{- else }}&copy; {{ now.Year }} {{ (site.Language.Params.author | default site.Params.author).name | default site.Title }}{{ end -}}
+        </p>
+        {{- end }}
+        {{- if ne $f.showThemeAttribution false }}
+        <p class="text-muted">{{ i18n "footer.powered_by" (dict
+          "Hugo" `<a href="https://gohugo.io/" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 hover:text-head">Hugo</a>`
+          "Theme" `<a href="https://github.com/amyuki/hugo-theme-foliogrid" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 hover:text-head">FolioGrid</a>`) | safeHTML }}</p>
+        {{- end }}
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+        {{- if ne $f.showMenu false }}
+        <nav class="flex flex-wrap justify-center gap-x-5 gap-y-2 uppercase font-semibold" aria-label="Footer">
+          {{- range site.Menus.footer }}<a href="{{ .URL }}" class="flex items-center gap-1 hover:text-accent">{{ with .Pre }}{{ partial "icon.html" . }}{{ end }}{{ .Name }}</a>{{ end }}
+        </nav>
+        {{- end }}
+        {{- if $f.showAppearanceSwitcher }}
+        <button type="button" data-appearance-toggle class="text-sm hover:text-accent" title="{{ i18n "footer.dark_appearance" }}" aria-label="{{ i18n "footer.dark_appearance" }}">
+          <span class="dark:hidden">{{ partial "icon.html" "moon" }}</span><span class="hidden dark:inline">{{ partial "icon.html" "sun" }}</span>
+        </button>
+        {{- end }}
+      </div>
     </div>
   </div>
+  {{- if templates.Exists "partials/extend-footer.html" }}{{ partial "extend-footer.html" . }}{{ end }}
 </footer>
+{{- if ne $f.showScrollToTop false }}
+<a href="#" data-scroll-top class="fixed bottom-6 right-6 z-40 flex items-center justify-center size-11 bg-accent text-white font-heading text-lg shadow-lg opacity-0 translate-y-3 pointer-events-none transition duration-200 in-[.scrolled-far]:opacity-100 in-[.scrolled-far]:translate-y-0 in-[.scrolled-far]:pointer-events-auto hover:bg-head" aria-label="{{ i18n "nav.scroll_to_top_title" }}" title="{{ i18n "nav.scroll_to_top_title" }}">&uarr;</a>
+{{- end }}

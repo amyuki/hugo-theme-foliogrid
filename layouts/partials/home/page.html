@@ -1,0 +1,6 @@
+{{/* homepage.layout = "page": title and content, then recent posts */}}
+<article class="mx-auto max-w-site px-6 pt-16">
+  <h1 class="fg-post-title text-4xl">{{ .Title | default site.Title }}</h1>
+  {{- with .Content }}<div class="article-content mt-8 max-w-3xl">{{ . }}</div>{{ end }}
+</article>
+{{ partial "recent-articles/main.html" . }}

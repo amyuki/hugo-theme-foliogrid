@@ -1,0 +1,24 @@
+{{/* homepage.layout = "landing": caption, big title, lead and buttons over a fading image.
+     Home front matter: heroCaption (default author name), heroLead, heroButtons [{url, label, style, github}], heroImage. */}}
+{{- $src := .Params.heroImage | default site.Params.homepage.homepageImage | default site.Params.defaultBackgroundImage }}
+{{- $img := partial "functions/image-url.html" (dict "page" . "fallback" $src "width" 1600) }}
+<section class="relative overflow-hidden flex items-center min-h-[560px]">
+  {{- with $img }}
+  <div class="absolute inset-0">
+    <img src="{{ . }}" alt="" aria-hidden="true" loading="eager" fetchpriority="high" class="nozoom w-full h-full object-cover">
+    <div class="absolute inset-0 bg-linear-to-b from-bg/40 via-bg/80 to-bg"></div>
+  </div>
+  {{- end }}
+  <div class="relative w-full mx-auto max-w-4xl px-6 pt-24 pb-16 text-center">
+    {{- with .Params.heroCaption | default (site.Language.Params.author | default site.Params.author).name }}
+    <p class="font-heading font-semibold text-xs uppercase tracking-[0.25em] text-head">{{ . | markdownify }}</p>
+    {{- end }}
+    <h1 class="fg-post-title mt-4 text-5xl md:text-7xl leading-[1.05]">{{ .Title | default site.Title | emojify }}</h1>
+    {{- with .Params.heroLead }}<p class="mx-auto mt-6 max-w-3xl text-xl text-muted">{{ . | markdownify }}</p>{{ end }}
+    {{- with .Params.heroButtons }}
+    <div class="mt-9 flex flex-wrap items-center justify-center gap-4">{{ range . }}{{ partial "cta-button.html" (dict "url" .url "label" .label "style" .style "github" .github) }}{{ end }}</div>
+    {{- end }}
+    {{- with .Content }}<div class="article-content mt-10 text-left">{{ . }}</div>{{ end }}
+  </div>
+</section>
+{{ partial "recent-articles/main.html" . }}

@@ -62,6 +62,9 @@ list:
 nav:
   scroll_to_top_title: "捲動到頁頂"
   skip_to_main: "快轉到主要內容"
+  close_menu: "關閉選單"
+  main_menu: "主選單"
+  mobile_menu: "行動版選單"
 
 search:
   open_button_title: "搜尋 (/)"

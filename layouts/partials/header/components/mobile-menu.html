@@ -1,0 +1,26 @@
+{{/* Small-screen menu (header.mobileMenuStyle): fullscreen (default) | dropdown | drawer (side panel).
+     Opened by [data-drawer-open] (html.drawer-open); closed by [data-drawer-close], the backdrop or Esc. dict: page, style */}}
+{{- $page := .page }}{{ $style := .style }}
+{{- $panel := index (dict
+  "fullscreen" "fixed inset-0 z-50 overflow-y-auto bg-bg/97 px-8 py-20 opacity-0 in-[.drawer-open]:opacity-100 transition-[opacity,visibility] duration-300"
+  "dropdown"   "lg:hidden absolute left-6 top-[calc(100%+0.5rem)] z-50 w-[min(22rem,calc(100vw-3rem))] max-h-[calc(100vh-6rem)] overflow-y-auto bg-bg border border-line p-6 shadow-[0_8px_32px_rgba(0,0,0,0.15)] opacity-0 -translate-y-2 in-[.drawer-open]:opacity-100 in-[.drawer-open]:translate-y-0 transition duration-200"
+  "drawer"     "fixed inset-y-0 left-0 z-50 w-[360px] max-w-[80%] overflow-y-auto bg-bg p-8 -translate-x-full in-[.drawer-open]:translate-x-0 transition duration-300"
+) $style | default "fixed inset-0 z-50 overflow-y-auto bg-bg/97 px-8 py-20 opacity-0 in-[.drawer-open]:opacity-100 transition-[opacity,visibility] duration-300" }}
+{{- $big := eq $style "fullscreen" }}
+<div data-drawer-backdrop class="fixed inset-0 {{ if eq $style "dropdown" }}z-30 bg-transparent{{ else }}z-50 bg-black/50{{ end }} invisible opacity-0 transition-opacity in-[.drawer-open]:visible in-[.drawer-open]:opacity-100 lg:hidden"></div>
+<div data-drawer role="dialog" aria-modal="true" aria-label="{{ i18n "nav.main_menu" }}" class="invisible in-[.drawer-open]:visible {{ $panel }}">
+  <button type="button" data-drawer-close class="{{ if $big }}fixed top-5 right-6{{ else if eq $style "dropdown" }}absolute top-3 right-3{{ else }}mb-8{{ end }} text-2xl text-head hover:text-accent" aria-label="{{ i18n "nav.close_menu" }}">{{ partial "icon.html" "xmark" }}</button>
+  <nav class="flex flex-col font-heading font-semibold uppercase {{ if $big }}mx-auto max-w-md text-center text-lg{{ else }}text-sm{{ end }} {{ if eq $style "dropdown" }}mt-6{{ end }}" aria-label="{{ i18n "nav.mobile_menu" }}">
+    {{- range site.Menus.main }}
+      <a href="{{ .URL }}" class="py-3 border-b border-line text-head hover:text-accent">{{ .Name }}</a>
+      {{- range .Children }}<a href="{{ .URL }}" class="py-2 {{ if not $big }}pl-4{{ end }} border-b border-line text-body normal-case hover:text-accent">{{ .Name }}</a>{{ end }}
+    {{- end }}
+    {{- range site.Menus.subnavigation }}<a href="{{ .URL }}" class="py-2 border-b border-line text-muted normal-case text-xs hover:text-accent">{{ .Name }}</a>{{ end }}
+  </nav>
+  {{- if hugo.IsMultilingual }}
+  <div class="mt-6 flex {{ if $big }}justify-center{{ end }} gap-4 font-heading text-xs uppercase">
+    {{- range $page.AllTranslations }}<a href="{{ .RelPermalink }}" class="hover:text-accent" hreflang="{{ .Language.Lang }}">{{ .Language.LanguageName }}</a>{{ end }}
+  </div>
+  {{- end }}
+  <div class="mt-8 flex flex-wrap {{ if $big }}justify-center{{ end }} gap-4 text-head">{{ partial "author-links.html" $page }}</div>
+</div>

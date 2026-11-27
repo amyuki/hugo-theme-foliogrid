@@ -1,0 +1,26 @@
+{{/* Header frame for params.header.layout:
+     basic (scrolls away) | fixed (transparent, blurs on scroll) | fixed-fill (solid) | fixed-fill-blur (translucent)
+     | fixed-gradient (fades into the page) | floating (inset bar). Fixed variants shrink from 88px to 64px on scroll.
+     Bar contents live in header/basic.html; small-screen menu in header/components/mobile-menu.html. */}}
+{{- $layout := site.Params.header.layout | default "basic" }}
+{{- $style := site.Params.header.mobileMenuStyle | default "fullscreen" }}
+{{- $frame := index (dict
+  "basic"           "relative bg-bg border-b border-line [--hh:64px] lg:[--hh:88px]"
+  "fixed"           "sticky top-0 bg-transparent transition-[background-color,box-shadow] in-[.scrolled]:bg-bg/80 in-[.scrolled]:backdrop-blur-xl in-[.scrolled]:shadow-[0_0_16px_rgba(128,128,128,0.25)] [--hh:64px] lg:[--hh:88px] lg:in-[.scrolled]:[--hh:64px]"
+  "fixed-fill"      "sticky top-0 bg-bg shadow-[0_0_16px_rgba(128,128,128,0.25)] [--hh:64px] lg:[--hh:88px] lg:in-[.scrolled]:[--hh:64px]"
+  "fixed-fill-blur" "sticky top-0 bg-bg/70 backdrop-blur-xl backdrop-saturate-150 shadow-[0_0_16px_rgba(128,128,128,0.2)] [--hh:64px] lg:[--hh:88px] lg:in-[.scrolled]:[--hh:64px]"
+  "fixed-gradient"  "sticky top-0 bg-linear-to-b from-bg from-60% to-transparent in-[.scrolled]:bg-bg/80 in-[.scrolled]:bg-none in-[.scrolled]:backdrop-blur-xl [--hh:64px] lg:[--hh:88px] lg:in-[.scrolled]:[--hh:64px]"
+  "floating"        "sticky top-3 mx-3 sm:top-5 sm:mx-6 [--hh:64px]"
+) $layout | default "relative bg-bg border-b border-line [--hh:64px] lg:[--hh:88px]" }}
+<header id="site-header" data-header="{{ $layout }}" class="z-40 {{ $frame }}">
+  <div class="relative {{ if eq $layout "floating" }}mx-auto max-w-site bg-bg/85 backdrop-blur-xl border border-line shadow-[0_8px_32px_rgba(0,0,0,0.12)]{{ end }}">
+    {{ partial "header/basic.html" . }}
+    {{- with site.Menus.subnavigation }}
+    <nav class="hidden lg:flex justify-center gap-6 pb-3 font-heading text-xs" aria-label="{{ i18n "nav.main_menu" }}">
+      {{- range . }}<a href="{{ .URL }}" class="flex items-center gap-1 text-muted hover:text-accent">{{ with .Pre }}{{ partial "icon.html" . }}{{ end }}{{ .Name }}</a>{{ end }}
+    </nav>
+    {{- end }}
+    {{- if eq $style "dropdown" }}{{ partial "header/components/mobile-menu.html" (dict "page" . "style" $style) }}{{ end }}
+  </div>
+</header>
+{{- if ne $style "dropdown" }}{{ partial "header/components/mobile-menu.html" (dict "page" . "style" $style) }}{{ end }}

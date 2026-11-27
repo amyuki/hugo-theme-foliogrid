@@ -3,7 +3,7 @@
 <head>{{ partial "head.html" . }}</head>
 <body{{ if site.Params.enableCodeCopy }} data-code-copy="{{ i18n "code.copy" }}" data-code-copied="{{ i18n "code.copied" }}"{{ end }}>
   <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-bg focus:p-2">{{ i18n "nav.skip_to_main" }}</a>
-  {{ partial "header/basic.html" . }}
+  {{ partial "header/frame.html" . }}
   <main id="main-content">{{ block "main" . }}{{ end }}</main>
   {{ partial "footer.html" . }}
   {{ if site.Params.enableSearch }}{{ partial "search.html" . }}{{ end }}

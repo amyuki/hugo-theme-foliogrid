@@ -1,0 +1,9 @@
+{{/* homepage.layout = "hero": image band with the author block on top (homepage.disableHeroImageFilter removes the tint) */}}
+{{- $img := partial "home/image.html" . }}
+<section class="band-dark relative flex items-center min-h-[460px] bg-[#111]">
+  {{- with $img }}<img src="{{ . }}" alt="" aria-hidden="true" loading="eager" fetchpriority="high" class="nozoom absolute inset-0 w-full h-full object-cover">{{ end }}
+  {{- if not site.Params.homepage.disableHeroImageFilter }}<div class="absolute inset-0 bg-black/55"></div>{{ end }}
+  <div class="relative w-full mx-auto max-w-site px-6 py-20">{{ partial "home/profile-block.html" (dict "page" .) }}</div>
+</section>
+{{- with .Content }}<div class="mx-auto max-w-3xl px-6 pt-12"><div class="article-content">{{ . }}</div></div>{{ end }}
+{{ partial "recent-articles/main.html" . }}

@@ -1,0 +1,11 @@
+{{/* homepage.layout = "card": author block and content beside a framed image */}}
+<section class="mx-auto max-w-site px-6 py-16 grid items-center gap-12 lg:grid-cols-2">
+  <div>
+    {{ partial "home/profile-block.html" (dict "page" . "align" "left") }}
+    {{- with .Content }}<div class="article-content mt-8">{{ . }}</div>{{ end }}
+  </div>
+  {{- with partial "home/image.html" . }}
+  <div class="fg-pic aspect-[4/3] shadow-[0_0_32px_rgba(128,128,128,0.25)]"><img src="{{ . }}" alt="" loading="eager" fetchpriority="high" class="nozoom"></div>
+  {{- end }}
+</section>
+{{ partial "recent-articles/main.html" . }}

@@ -62,6 +62,9 @@ list:
 nav:
   scroll_to_top_title: "返回顶部"
   skip_to_main: "跳过正文"
+  close_menu: "关闭菜单"
+  main_menu: "主菜单"
+  mobile_menu: "移动版菜单"
 
 search:
   open_button_title: "搜索 (/)"
