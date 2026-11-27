@@ -5,3 +5,8 @@ description = "A minimalist, grid-based magazine and editorial theme for Hugo, c
 tags = ["blog", "magazine", "news", "tailwind", "dark mode", "multilingual", "search", "minimalist", "grid-layout"]
 features = ["dark mode", "search", "i18n", "magazine homepage"]
 min_version = "0.146.0"
+homepage = "https://github.com/amyuki/hugo-theme-foliogrid"
+
+[author]
+  name = "Yuki ZHANG"
+  homepage = "https://github.com/amyuki"

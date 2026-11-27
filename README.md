@@ -9,6 +9,8 @@ FolioGrid is a minimalist, grid-based magazine and editorial theme for [Hugo](ht
 
 FolioGrid uses the **same configuration parameters and partial names as [Blowfish](https://github.com/nunocoracao/blowfish)**, so an existing Blowfish site can switch themes with little or no config change.
 
+![FolioGrid screenshot](https://raw.githubusercontent.com/amyuki/hugo-theme-foliogrid/main/images/screenshot.png)
+
 🐛 [Bug reports & issues](https://github.com/amyuki/hugo-theme-foliogrid/issues)
 
 ## Features
@@ -89,6 +91,18 @@ To update the theme later, run `git submodule update --remote --merge`.
 ### Manual
 
 Download the zip from the [latest release](https://github.com/amyuki/hugo-theme-foliogrid/releases/latest), extract it into `themes/`, and set `theme = "hugo-theme-foliogrid"`.
+
+## Example site
+
+[`exampleSite/`](exampleSite) is a small English demo with dummy posts and a full magazine homepage config.
+Run it from the theme folder:
+
+```shell
+cd exampleSite
+hugo server --themesDir ../..
+```
+
+Its [`hugo.toml`](exampleSite/hugo.toml) is a good starting point for your own configuration.
 
 ## Configuration
 
