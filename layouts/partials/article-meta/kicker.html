@@ -1,5 +1,10 @@
-{{/* Kicker line above titles: categories, else tags (max 2) */}}
-{{- $terms := .GetTerms "categories" | default (.GetTerms "tags") }}
+{{/* Kicker line above titles (max 2 terms). Context: page.
+     Mode (homepage blocks set it via homepage.kicker / section kicker):
+     "categories" (default): categories, else tags | "tags": tags, else categories | "none": nothing */}}
+{{- $mode := page.Store.Get "fgKicker" | default "categories" }}
+{{- $terms := slice }}
+{{- if eq $mode "tags" }}{{ $terms = .GetTerms "tags" | default (.GetTerms "categories") }}
+{{- else if ne $mode "none" }}{{ $terms = .GetTerms "categories" | default (.GetTerms "tags") }}{{ end }}
 {{- with first 2 $terms }}
 <div class="fg-cat">{{ range $i, $t := . }}{{ if $i }} / {{ end }}<a href="{{ $t.RelPermalink }}">{{ $t.LinkTitle }}</a>{{ end }}</div>
 {{- end }}

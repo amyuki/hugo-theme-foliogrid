@@ -1,10 +1,14 @@
-{{/* One homepage block: band wrapper + container + title + block body. dict: c (section config), nested (bool) */}}
+{{/* One homepage block: band wrapper + container + title + block body. dict: c (section config), nested (bool).
+     c.kicker (or homepage.kicker for all blocks): what the line above post titles shows, see article-meta/kicker.html */}}
 {{- $c := .c }}
 {{- $tpl := printf "home/sections/%s.html" $c.type }}
 {{- if not (templates.Exists (printf "partials/%s" $tpl)) }}{{ errorf "foliogrid: unknown homepage section type %q" $c.type }}{{ end }}
 {{- $pages := cond (in (slice "columns" "banners") $c.type) slice (partial "functions/select-pages.html" (merge (dict "posts" (index (dict "list" 4 "list-2" 4 "list-reverse" 2) $c.type | default 3)) $c)) }}
 {{- $band := $c.band }}
+{{- $prevKicker := page.Store.Get "fgKicker" }}
+{{- with $c.kicker | default $prevKicker | default site.Params.homepage.kicker }}{{ page.Store.Set "fgKicker" . }}{{ end }}
 {{- $body := partial $tpl (dict "c" $c "pages" $pages) }}
+{{- page.Store.Set "fgKicker" $prevKicker }}
 {{- if .nested }}
   <section class="mb-12 last:mb-0">{{ partial "section-header.html" $c }}{{ $body }}</section>
 {{- else }}

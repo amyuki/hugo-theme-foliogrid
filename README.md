@@ -185,6 +185,7 @@ enableSearch = true
 | `ratio` | post blocks | Image ratio such as `16/9` or `3/4`; `none` hides images |
 | `excerpt` | post blocks | Excerpt length in characters; `0` hides it |
 | `align` | `grid-3` | `center` (default) or `left` |
+| `kicker` | post blocks | Line above post titles: `categories` (default), `tags` or `none`. Set `homepage.kicker` to change all blocks at once |
 | `items` | `banners` | List of `{ image, title, subtitle, url }`; external links open in a new tab |
 
 ### Sidebar and footer columns

@@ -142,6 +142,7 @@ enableRobotsTXT = true
 
   [params.homepage]
     layout = "magazine"
+    kicker = "categories"   # line above post titles: "categories" | "tags" | "none" (a section can override it)
 
     [[params.homepage.sections]]
       type = "grid-boxed-3"
