@@ -1,3 +1,5 @@
-<div class="grid gap-x-10 sm:grid-cols-2 sm:[&>article:nth-child(2)]:pt-0">
+{{/* Two-column list. On wide screens: cards align to the top of their row, the first row has no top padding,
+     and the last row (the last card, plus its left neighbour when it shares the row) has no bottom rule. */}}
+<div class="grid gap-x-10 sm:grid-cols-2 sm:[&>article]:self-start sm:[&>article:nth-child(-n+2)]:pt-0 sm:[&>article:nth-last-child(2):nth-child(odd)]:border-0 sm:[&>article:nth-last-child(2):nth-child(odd)]:pb-0">
   {{- range .pages }}{{ partial "article-link/simple.html" (dict "page" . "ratio" ($.c.ratio | default "1/1") "size" "sm" "excerpt" (cond (isset $.c "excerpt") $.c.excerpt 90)) }}{{ end }}
 </div>
