@@ -195,6 +195,7 @@ enableSearch = true
   position = "right"              # "left", or "none" to hide it
   [[sidebar.widgets]]
     type = "about"                # uses params.author
+    ratio = "4/3"                 # photo crop: "3/4" for a portrait photo, "1/1", or "auto"
   [[sidebar.widgets]]
     type = "terms"                # term list with counts
     taxonomy = "categories"
