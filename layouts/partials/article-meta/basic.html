@@ -29,7 +29,7 @@
 {{- if $fbKey }}
   {{- range slice (slice "showViews" "views" "eye") (slice "showLikes" "likes" "heart") }}
     {{- if partial "functions/param.html" (merge $P (dict "key" (index . 0) "default" false)) }}
-      {{- $items = $items | append (printf `<span class="inline-flex items-center gap-1" title="%s">%s<span data-fb="%s" data-fb-key="%s_%s" data-loading class="data-loading:animate-pulse data-loading:text-transparent data-loading:bg-line">000</span></span>` (index . 1) (partial "icon.html" (index . 2)) (index . 1) (index . 1) $fbKey) }}
+      {{- $items = $items | append (printf `<span class="inline-flex items-center gap-1" title="%s">%s<span data-fb="%s" data-fb-key="%s_%s">0</span></span>` (index . 1) (partial "icon.html" (index . 2)) (index . 1) (index . 1) $fbKey) }}
     {{- end }}
   {{- end }}
 {{- end }}
