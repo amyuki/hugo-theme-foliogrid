@@ -101,6 +101,8 @@
   .article-content h3 { @apply text-xl mt-8; }
   .article-content h4 { @apply text-lg mt-6; }
   .article-content a { @apply text-head underline decoration-accent underline-offset-4 hover:text-accent; }
+  /* Footnote markers (Goldmark): accent colour, no underline */
+  .article-content :is(a.footnote-ref, a.footnote-backref) { @apply text-accent no-underline hover:text-head; }
   .article-content ul { @apply list-disc pl-6; }
   .article-content ol { @apply list-decimal pl-6; }
   .article-content li + li { @apply mt-1; }
