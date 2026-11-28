@@ -1,41 +1,81 @@
-{{/* schema.org JSON-LD: WebSite on the home page, Article (+ BreadcrumbList when enableStructuredBreadcrumbs) on pages.
-     Built as dicts and jsonify'd so titles with quotes can't break the JSON. */}}
+{{/* schema.org JSON-LD as one object with an @graph (the structure Yoast and Google's docs use): entities link to
+     each other by @id instead of being repeated. Built as dicts and jsonify'd so titles with quotes can't break it.
+       every page: WebSite, Person (site author)
+       articles:   + WebPage, Article (+ BreadcrumbList when enableStructuredBreadcrumbs)
+       lists:      + CollectionPage */}}
 {{- $iso := "2006-01-02T15:04:05-07:00" }}
+{{- $home := site.Home.Permalink }}
+{{- $lang := site.Language.Locale }}
+
+{{- /* Person: site author (params.author), or a page's first `authors` entry from data/authors/ */}}
 {{- $siteAuthor := site.Language.Params.author | default site.Params.author }}
-{{- if .IsHome }}
-  {{- $s := dict "@context" "https://schema.org" "@type" "WebSite" "@id" site.Home.Permalink "url" site.Home.Permalink "name" site.Title }}
-  {{- with site.Language.Params.description | default site.Params.description }}{{ $s = merge $s (dict "description" .) }}{{ end }}
-  {{- with site.Language.Locale }}{{ $s = merge $s (dict "inLanguage" .) }}{{ end }}
-  {{- with site.Params.keywords }}{{ $s = merge $s (dict "keywords" .) }}{{ end }}
-  {{- with $siteAuthor.name }}{{ $s = merge $s (dict "publisher" (dict "@type" "Person" "name" .)) }}{{ end }}
-<script type="application/ld+json">{{ $s | jsonify | safeJS }}</script>
-{{- else if .IsPage }}
-  {{- /* Author: first `authors` entry found in data/authors/, else the site author */}}
-  {{- $a := $siteAuthor }}
-  {{- with .Params.authors }}{{ with index hugo.Data.authors (index . 0 | lower) }}{{ $a = . }}{{ end }}{{ end }}
-  {{- $person := dict "@type" "Person" "name" ($a.name | default "") }}
-  {{- with $a.image }}
-    {{- $u := . }}{{ if not (strings.Contains . "://") }}{{ with resources.Get . }}{{ $u = .Permalink }}{{ else }}{{ $u = absURL (strings.TrimPrefix "/" .) }}{{ end }}{{ end }}
-    {{- $person = merge $person (dict "image" $u) }}
-  {{- end }}
-  {{- $same := slice }}{{ range or $a.social $a.links }}{{ range $k, $u := . }}{{ if strings.Contains $u "://" }}{{ $same = $same | append $u }}{{ end }}{{ end }}{{ end }}
-  {{- with $same }}{{ $person = merge $person (dict "sameAs" .) }}{{ end }}
-  {{- $art := dict "@context" "https://schema.org" "@type" "Article" "headline" .Title "name" .Title "url" .Permalink "mainEntityOfPage" .Permalink "author" $person "wordCount" .WordCount }}
+{{- $personID := print $home "#/schema/person" }}
+{{- $sitePerson := partial "inline/schema-person.html" (dict "a" $siteAuthor "id" $personID) }}
+
+{{- $website := dict "@type" "WebSite" "@id" (print $home "#website") "url" $home "name" site.Title }}
+{{- with site.Language.Params.description | default site.Params.description }}{{ $website = merge $website (dict "description" .) }}{{ end }}
+{{- with $lang }}{{ $website = merge $website (dict "inLanguage" .) }}{{ end }}
+{{- with $siteAuthor.name }}{{ $website = merge $website (dict "publisher" (dict "@id" $personID)) }}{{ end }}
+
+{{- $graph := slice $website }}
+{{- with $siteAuthor.name }}{{ $graph = $graph | append $sitePerson }}{{ end }}
+
+{{- if .IsPage }}
+  {{- $url := .Permalink }}
+  {{- $page := dict "@type" "WebPage" "@id" $url "url" $url "name" .Title "isPartOf" (dict "@id" (print $home "#website")) }}
+  {{- with $lang }}{{ $page = merge $page (dict "inLanguage" .) }}{{ end }}
+
+  {{- $authorRef := dict "@id" $personID }}
+  {{- with .Params.authors }}{{ with index hugo.Data.authors (index . 0 | lower) }}
+    {{- $p := partial "inline/schema-person.html" (dict "a" . "id" (print $url "#/schema/author")) }}
+    {{- $graph = $graph | append $p }}{{ $authorRef = dict "@id" (index $p "@id") }}
+  {{- end }}{{ end }}
+
+  {{- $art := dict "@type" "Article" "@id" (print $url "#article") "isPartOf" (dict "@id" $url) "mainEntityOfPage" (dict "@id" $url)
+        "headline" .Title "author" $authorRef "wordCount" .WordCount }}
+  {{- with $siteAuthor.name }}{{ $art = merge $art (dict "publisher" (dict "@id" $personID)) }}{{ end }}
   {{- with .Section }}{{ $art = merge $art (dict "articleSection" ((site.GetPage .).Title | default .)) }}{{ end }}
-  {{- with .Description }}{{ $art = merge $art (dict "description" .) }}{{ end }}
-  {{- with site.Language.Locale }}{{ $art = merge $art (dict "inLanguage" .) }}{{ end }}
-  {{- with partial "functions/card-image.html" . }}{{ $art = merge $art (dict "image" (absURL (strings.TrimPrefix "/" .))) }}{{ end }}
-  {{- if gt .Date.Year 1 }}{{ $art = merge $art (dict "dateCreated" (.Date.Format $iso) "copyrightYear" (.PublishDate.Format "2006")) }}{{ end }}
-  {{- if gt .PublishDate.Year 1 }}{{ $art = merge $art (dict "datePublished" (.PublishDate.Format $iso)) }}{{ end }}
-  {{- if gt .Lastmod.Year 1 }}{{ $art = merge $art (dict "dateModified" (.Lastmod.Format $iso)) }}{{ end }}
-  {{- if gt .ExpiryDate.Year 1 }}{{ $art = merge $art (dict "expires" (.ExpiryDate.Format $iso)) }}{{ end }}
-  {{- with .Keywords | default .Params.tags }}{{ $art = merge $art (dict "keywords" .) }}{{ end }}
-  {{- $out := slice $art }}
-  {{- if site.Params.enableStructuredBreadcrumbs }}
-    {{- $items := slice }}
-    {{- range .Ancestors.Reverse }}{{ if not .IsHome }}{{ $items = $items | append (dict "@type" "ListItem" "position" (add (len $items) 1) "name" .Title "item" .Permalink) }}{{ end }}{{ end }}
-    {{- $items = $items | append (dict "@type" "ListItem" "position" (add (len $items) 1) "name" .Title "item" .Permalink) }}
-    {{- $out = $out | append (dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement" $items) }}
+  {{- with .Description }}{{ $art = merge $art (dict "description" .) }}{{ $page = merge $page (dict "description" .) }}{{ end }}
+  {{- with $lang }}{{ $art = merge $art (dict "inLanguage" .) }}{{ end }}
+  {{- with partial "functions/card-image.html" . }}
+    {{- $img := absURL (strings.TrimPrefix "/" .) }}
+    {{- $art = merge $art (dict "image" $img) }}{{ $page = merge $page (dict "primaryImageOfPage" (dict "@type" "ImageObject" "url" $img)) }}
   {{- end }}
-<script type="application/ld+json">{{ $out | jsonify | safeJS }}</script>
+  {{- if gt .PublishDate.Year 1 }}
+    {{- $d := .PublishDate.Format $iso }}
+    {{- $art = merge $art (dict "datePublished" $d) }}{{ $page = merge $page (dict "datePublished" $d) }}
+  {{- end }}
+  {{- if gt .Lastmod.Year 1 }}
+    {{- $d := .Lastmod.Format $iso }}
+    {{- $art = merge $art (dict "dateModified" $d) }}{{ $page = merge $page (dict "dateModified" $d) }}
+  {{- end }}
+  {{- with .Keywords | default .Params.tags }}{{ $art = merge $art (dict "keywords" .) }}{{ end }}
+
+  {{- if site.Params.enableStructuredBreadcrumbs }}
+    {{- $items := slice (dict "@type" "ListItem" "position" 1 "name" site.Title "item" $home) }}
+    {{- range .Ancestors.Reverse }}{{ if not .IsHome }}{{ $items = $items | append (dict "@type" "ListItem" "position" (add (len $items) 1) "name" .Title "item" .Permalink) }}{{ end }}{{ end }}
+    {{- $items = $items | append (dict "@type" "ListItem" "position" (add (len $items) 1) "name" .Title) }}
+    {{- $bc := dict "@type" "BreadcrumbList" "@id" (print $url "#breadcrumb") "itemListElement" $items }}
+    {{- $page = merge $page (dict "breadcrumb" (dict "@id" (index $bc "@id"))) }}
+    {{- $graph = $graph | append $bc }}
+  {{- end }}
+  {{- $graph = $graph | append $page $art }}
+
+{{- else if not .IsHome }}
+  {{- $cp := dict "@type" "CollectionPage" "@id" .Permalink "url" .Permalink "name" .Title "isPartOf" (dict "@id" (print $home "#website")) }}
+  {{- with $lang }}{{ $cp = merge $cp (dict "inLanguage" .) }}{{ end }}
+  {{- $graph = $graph | append $cp }}
+{{- end }}
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" $graph | jsonify | safeJS }}</script>
+
+{{- define "partials/inline/schema-person.html" }}
+  {{- /* dict: a (author params: name, image, links|social), id */}}
+  {{- $p := dict "@type" "Person" "@id" .id "name" (.a.name | default "") }}
+  {{- with .a.image }}
+    {{- $u := . }}{{ if not (strings.Contains . "://") }}{{ with resources.Get . }}{{ $u = .Permalink }}{{ else }}{{ $u = absURL (strings.TrimPrefix "/" .) }}{{ end }}{{ end }}
+    {{- $p = merge $p (dict "image" $u) }}
+  {{- end }}
+  {{- $same := slice }}{{ range or .a.social .a.links }}{{ range $k, $u := . }}{{ if strings.Contains $u "://" }}{{ $same = $same | append $u }}{{ end }}{{ end }}{{ end }}
+  {{- with $same }}{{ $p = merge $p (dict "sameAs" .) }}{{ end }}
+  {{- return $p }}
 {{- end }}

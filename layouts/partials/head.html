@@ -47,10 +47,11 @@
 <link href="{{ $url }}" rel="me">
 {{- end }}{{ end }}{{ end }}
 
-{{- /* Open Graph / Twitter. Image: images[0] → featureimage → bundle *feature*|*cover*|*thumbnail* → defaultSocialImage */}}
+{{- /* Open Graph / Twitter. Image: images[0] → featureimage → bundle *feature*|*cover*|*thumbnail*
+     → defaultSocialImage → defaultFeaturedImage → defaultBackgroundImage, so every page has an og:image */}}
 {{- $img := "" }}
 {{- with .Params.images }}{{ $img = index . 0 }}{{ end }}
-{{- if not $img }}{{ $img = partial "functions/image-url.html" (dict "page" . "frontMatter" (not .IsHome) "globs" (cond .IsHome slice (slice "*feature*" "*cover*" "*thumbnail*")) "fallback" site.Params.defaultSocialImage "format" "jpg") }}{{ end }}
+{{- if not $img }}{{ $img = partial "functions/image-url.html" (dict "page" . "frontMatter" (not .IsHome) "globs" (cond .IsHome slice (slice "*feature*" "*cover*" "*thumbnail*")) "fallback" (site.Params.defaultSocialImage | default site.Params.defaultFeaturedImage | default site.Params.defaultBackgroundImage) "format" "jpg") }}{{ end }}
 {{- with $img }}{{ $img = . | strings.TrimPrefix "/" | absURL }}{{ end }}
 {{- $ogTitle := cond .IsHome site.Title (.Params.seoTitle | default .Title | plainify) }}
 {{- $isArticle := and .IsPage (not .IsHome) }}
