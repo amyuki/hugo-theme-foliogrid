@@ -212,6 +212,14 @@ enableSearch = true
 
 On article pages that have a table of contents, the sidebar shows only the TOC.
 
+### Page titles
+
+Browser and search-result titles read `Page title · Site title`. Change the separator with:
+
+```toml
+titleSeparator = "|"
+```
+
 ### Colours and fonts
 
 Set `colorScheme = "<name>"` and create `assets/css/schemes/<name>.css` in your site to override the theme's colour variables:

@@ -7,17 +7,44 @@
 <meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
 
 {{- /* Title: seoTitle overrides the page title */}}
-{{- $title := cond .IsHome site.Title (printf "%s · %s" (.Params.seoTitle | default .Title | plainify) site.Title) | emojify }}
+{{- /* <title>: "Page · Site"; params.titleSeparator changes the "·" */}}
+{{- $sep := site.Params.titleSeparator | default "·" }}
+{{- $title := cond .IsHome site.Title (printf "%s %s %s" (.Params.seoTitle | default .Title | plainify) $sep site.Title) | emojify }}
 <title>{{ $title }}</title>
 <meta name="title" content="{{ $title }}">
 
 {{- /* Description: first non-empty of params.seo.metaDescriptionOrder (front-matter summary | description | site).
-     On pages, "site" means the auto summary first, then the site description. */}}
+     "site" is: on articles, the auto summary (code left out); on list pages, "<title> · <taxonomy> · <n posts>: <newest titles>";
+     elsewhere, the site description. Always plain text, capped at 160 characters. */}}
 {{- $siteDesc := site.Language.Params.description | default site.Params.description }}
-{{- if .IsPage }}{{ $siteDesc = partial "functions/summary.html" . | truncate 160 | default $siteDesc }}{{ end }}
+{{- if .IsPage }}
+  {{- $auto := partial "functions/summary.html" . }}
+  {{- /* a short summary (manual split, short first paragraph): use the article text instead, code left out */}}
+  {{- if lt (strings.RuneCount $auto) 70 }}
+    {{- $text := .Content | replaceRE `<a [^>]*class="heading-anchor[^"]*"[^>]*>#</a>` "" | replaceRE `(?s)<pre[^>]*>.*?</pre>` " " | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace }}
+    {{- if gt (strings.RuneCount $text) (strings.RuneCount $auto) }}{{ $auto = $text }}{{ end }}
+  {{- end }}
+  {{- $siteDesc = $auto | default $siteDesc }}
+{{- end }}
+{{- if and (not .IsPage) (not .IsHome) }}
+  {{- $parts := slice .Title }}
+  {{- if eq .Kind "term" }}{{ with site.GetPage .Data.Plural }}{{ $parts = $parts | append .Title }}{{ end }}{{ end }}
+  {{- with .RegularPages }}{{ $parts = $parts | append (i18n "foliogrid.posts_count" (len .)) }}{{ end }}
+  {{- $head := delimit $parts " · " }}
+  {{- /* then the newest page titles (posts, or terms on a taxonomy page), as many as fit */}}
+  {{- $titles := slice }}
+  {{- range first 8 (.RegularPages | default .Pages).ByDate.Reverse }}
+    {{- if lt (strings.RuneCount (delimit ($titles | append .LinkTitle) " / ")) (sub 150 (strings.RuneCount $head)) }}{{ $titles = $titles | append .LinkTitle }}{{ end }}
+  {{- end }}
+  {{- $list := cond (gt (len $titles) 0) (printf "%s: %s" $head (delimit $titles " / ")) $head }}
+  {{- /* few posts: add the site description so it isn't too short */}}
+  {{- if and (lt (strings.RuneCount $list) 70) $siteDesc }}{{ $list = printf "%s · %s" $list $siteDesc }}{{ end }}
+  {{- $siteDesc = $list }}
+{{- end }}
 {{- $src := dict "summary" .Params.summary "description" .Description "site" $siteDesc }}
 {{- $desc := "" }}{{ range site.Params.seo.metaDescriptionOrder | default (slice "summary" "description" "site") }}{{ $desc = $desc | default (index $src (lower .)) }}{{ end }}
-{{- $desc = $desc | plainify | strings.TrimSpace }}
+{{- $desc = $desc | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace }}
+{{- if gt (strings.RuneCount $desc) 160 }}{{ $desc = printf "%s…" (substr $desc 0 159 | strings.TrimSpace) }}{{ end }}
 {{- with $desc }}
 <meta name="description" content="{{ . }}">
 {{- end }}

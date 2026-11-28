@@ -4,7 +4,7 @@
 {{- with site.Config.Services.RSS.Limit }}{{ if ge . 1 }}{{ $pages = $pages | first . }}{{ end }}{{ end }}
 {{- $author := site.Language.Params.author | default site.Params.author }}
 {{- $who := "" }}{{ with $author.email }}{{ $who = . }}{{ with $author.name }}{{ $who = printf "%s (%s)" $who . }}{{ end }}{{ end }}
-{{- $title := cond (eq .Title site.Title) site.Title (printf "%s · %s" .Title site.Title) }}
+{{- $title := cond (eq .Title site.Title) site.Title (printf "%s %s %s" .Title (site.Params.titleSeparator | default "·") site.Title) }}
 {{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
   <channel>
