@@ -18,7 +18,7 @@
     <webMaster>{{ . }}</webMaster>
     {{- end }}
     {{- if ne site.Params.footer.showCopyright false }}
-    <copyright>{{ with site.Params.copyright | default site.Copyright }}{{ replace . "{ year }" (string now.Year) | plainify }}{{ else }}© {{ now.Year }} {{ $author.name | default site.Title }}{{ end }}</copyright>
+    <copyright>{{ with site.Params.copyright | default site.Copyright }}{{ replace . "{ year }" (string now.Year) | plainify | htmlUnescape }}{{ else }}© {{ now.Year }} {{ $author.name | default site.Title }}{{ end }}</copyright>
     {{- end }}
     {{- with $pages }}
     <lastBuildDate>{{ (index .ByLastmod.Reverse 0).Lastmod.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</lastBuildDate>
