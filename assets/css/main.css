@@ -178,6 +178,9 @@
   /* Zen mode (article.showZenMode): hide the sidebar, centre a reading column */
   .zen-mode [data-sidebar] { display: none; }
   .zen-mode [data-main] { @apply max-w-3xl mx-auto; }
+
+  /* New-tab note from render-link.html: generated content keeps it out of .Plain, search, RSS and word count, but in the accessible name */
+  a[data-new-tab-note]::after { content: " (" attr(data-new-tab-note) ")"; @apply sr-only; }
 }
 
 /* medium-zoom overlay above the sticky header */

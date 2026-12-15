@@ -1,5 +1,8 @@
 {{- /* llms.txt (https://llmstxt.org): site title, description, then every section's pages as links.
      Enable with outputs.home = [..., "LLMS"]. Pages with searchHidden are skipped. */ -}}
+{{- define "partials/inline/llms-desc.html" -}}
+{{- with .Params.description | default .Summary | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace }}: {{ . }}{{ end -}}
+{{- end -}}
 {{- define "partials/inline/llms-section.html" -}}
 {{- $s := .section }}
 {{- $pages := where $s.RegularPages "Params.searchHidden" "!=" true }}
@@ -7,7 +10,7 @@
 
 {{ strings.Repeat (add .depth 1) "#" }} {{ $s.Title }}
 {{ range $pages }}
-- [{{ .Title }}]({{ .Params.externalUrl | default .Permalink }})
+- [{{ .Title }}]({{ .Params.externalUrl | default .Permalink }}){{ partial "inline/llms-desc.html" . }}
 {{- end }}
 {{- range $s.Sections }}{{ partial "inline/llms-section.html" (dict "section" . "depth" (add $.depth 1)) }}{{ end }}
 {{- end }}
@@ -18,7 +21,7 @@
 {{ end }}
 {{- with where (where site.RegularPages "Section" "") "Params.searchHidden" "!=" true }}
 {{ range . }}
-- [{{ .Title }}]({{ .Params.externalUrl | default .Permalink }})
+- [{{ .Title }}]({{ .Params.externalUrl | default .Permalink }}){{ partial "inline/llms-desc.html" . }}
 {{- end }}
 {{ end }}
 {{- range site.Sections }}{{ partial "inline/llms-section.html" (dict "section" . "depth" 1) }}{{ end }}

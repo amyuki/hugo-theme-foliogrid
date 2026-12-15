@@ -57,7 +57,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     env:
-      HUGO_VERSION: 0.169.0
+      HUGO_VERSION: 0.171.0
     steps:
       # Checked out under the theme's name so exampleSite can use --themesDir ../..
       - uses: actions/checkout@v7
