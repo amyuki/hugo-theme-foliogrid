@@ -106,6 +106,7 @@
   .article-content ul { @apply list-disc pl-6; }
   .article-content ol { @apply list-decimal pl-6; }
   .article-content li + li { @apply mt-1; }
+  .article-content li::marker { @apply text-accent; }
   .article-content blockquote { @apply border-l-[3px] border-head pl-5 italic text-head; }
   :where(.article-content) img { @apply max-w-full h-auto mx-auto; }
   .article-content figure figcaption { @apply text-center text-sm text-muted mt-2; }
