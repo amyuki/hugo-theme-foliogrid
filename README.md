@@ -214,7 +214,7 @@ On article pages that have a table of contents, the sidebar shows only the TOC.
 
 ### Page titles
 
-Browser and search-result titles read `Page title · Site title`. Change the separator with:
+Browser and search-result titles read `Page title · Site title`. A page with `seoTitle` in its front matter uses that title as is, without the site name. Change the separator with:
 
 ```toml
 titleSeparator = "|"
