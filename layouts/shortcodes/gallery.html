@@ -1,11 +1,23 @@
-{{- /* gallery: inner <img class="grid-w33 md:grid-w25 …"> tags packed with Packery. src may be a page resource, asset or URL. */ -}}
+{{- /* gallery: inner <img class="grid-w33 md:grid-w25 …"> tags packed with Packery. src may be a page resource, asset or URL.
+     Local jpg/png/webp show a webp thumbnail sized from the widest grid-wNN class (16px per %, so 2x on a ~800px column);
+     the lightbox loads the original from data-zoom-src. */ -}}
 {{- $content := .Inner }}
 {{- range findRE `<img\s+[^>]*>` $content }}
   {{- $tag := . }}{{ $new := . }}
   {{- with findRESubmatch `src=['"]([^'"]+)['"]` $tag }}
-    {{- $src := index (index . 0) 1 }}{{ $final := $src }}
-    {{- if not (strings.HasPrefix $src "http") }}{{ with or ($.Page.Resources.GetMatch $src) (resources.GetMatch $src) }}{{ $final = .RelPermalink }}{{ end }}{{ end }}
-    {{- $new = replace $tag (index (index . 0) 0) (printf `src="%s"` $final) }}
+    {{- $src := index (index . 0) 1 }}{{ $final := $src }}{{ $extra := "" }}
+    {{- if not (strings.HasPrefix $src "http") }}{{ with or ($.Page.Resources.GetMatch $src) (resources.GetMatch $src) }}
+      {{- $final = .RelPermalink }}
+      {{- if in (slice "jpeg" "png" "webp") .MediaType.SubType }}
+        {{- $pct := 100 }}{{ with findRESubmatch `grid-w(\d+)` $tag }}{{ $pct = 0 }}{{ range . }}{{ $pct = math.Max $pct (int (index . 1)) }}{{ end }}{{ end }}
+        {{- $w := math.Max 400 (mul $pct 16) | int }}
+        {{- $thumb := . }}{{ if gt .Width $w }}{{ $thumb = .Resize (printf "%dx webp" $w) }}{{ end }}
+        {{- $final = $thumb.RelPermalink }}
+        {{- $extra = printf ` data-zoom-src="%s" width="%d" height="%d"` .RelPermalink $thumb.Width $thumb.Height }}
+        {{- if not (findRE `\sloading=` $tag) }}{{ $extra = printf `%s loading="lazy" decoding="async"` $extra }}{{ end }}
+      {{- end }}
+    {{- end }}{{ end }}
+    {{- $new = replace $tag (index (index . 0) 0) (printf `src="%s"%s` $final $extra) }}
   {{- end }}
   {{- if not (findRE `\salt=` $new) }}{{ $new = replaceRE `^<img\s` `<img alt="" ` $new }}{{ end }}
   {{- $content = replace $content $tag $new }}
