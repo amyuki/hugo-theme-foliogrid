@@ -38,7 +38,7 @@
   {{- with .Description }}{{ $art = merge $art (dict "description" .) }}{{ $page = merge $page (dict "description" .) }}{{ end }}
   {{- with $lang }}{{ $art = merge $art (dict "inLanguage" .) }}{{ end }}
   {{- with partial "functions/card-image.html" . }}
-    {{- $img := absURL (strings.TrimPrefix "/" .) }}
+    {{- $img := absURL . }}
     {{- $art = merge $art (dict "image" $img) }}{{ $page = merge $page (dict "primaryImageOfPage" (dict "@type" "ImageObject" "url" $img)) }}
   {{- end }}
   {{- if gt .PublishDate.Year 1 }}

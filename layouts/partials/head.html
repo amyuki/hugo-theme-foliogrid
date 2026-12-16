@@ -79,7 +79,7 @@
 {{- $img := "" }}
 {{- with .Params.images }}{{ $img = index . 0 }}{{ end }}
 {{- if not $img }}{{ $img = partial "functions/image-url.html" (dict "page" . "frontMatter" (not .IsHome) "globs" (cond .IsHome slice (slice "*feature*" "*cover*" "*thumbnail*")) "fallback" (site.Params.defaultSocialImage | default site.Params.defaultFeaturedImage | default site.Params.defaultBackgroundImage) "format" "jpg") }}{{ end }}
-{{- with $img }}{{ $img = . | strings.TrimPrefix "/" | absURL }}{{ end }}
+{{- with $img }}{{ $img = absURL . }}{{ end }}
 {{- $ogTitle := cond .IsHome site.Title (.Params.seoTitle | default .Title | plainify) }}
 {{- $isArticle := and .IsPage (not .IsHome) }}
 <meta property="og:site_name" content="{{ site.Title }}">
