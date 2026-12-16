@@ -6,17 +6,22 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
 
-{{- /* Title: seoTitle overrides the page title */}}
-{{- /* <title>: "Page · Site"; params.titleSeparator changes the "·" */}}
+{{- /* <title>: "Page · Site"; params.titleSeparator changes the "·". A front-matter seoTitle is used as is, without the site name */}}
 {{- $sep := site.Params.titleSeparator | default "·" }}
-{{- $title := cond .IsHome site.Title (printf "%s %s %s" (.Params.seoTitle | default .Title | plainify) $sep site.Title) | emojify }}
+{{- $title := site.Title }}
+{{- with .Params.seoTitle }}{{ $title = plainify . }}
+{{- else }}{{ if not $.IsHome }}{{ $title = printf "%s %s %s" ($.Title | plainify) $sep site.Title }}{{ end }}
+{{- end }}
+{{- $title = emojify $title }}
 <title>{{ $title }}</title>
 <meta name="title" content="{{ $title }}">
 
 {{- /* Description: first non-empty of params.seo.metaDescriptionOrder (front-matter summary | description | site).
      "site" is: on articles, the auto summary (code left out); on list pages, "<title> · <taxonomy> · <n posts>: <newest titles>";
-     elsewhere, the site description. Always plain text, capped at 160 characters. */}}
+     elsewhere, the site description. Always plain text. Only generated text is capped at 160 characters;
+     hand-written summary, description and site description are kept whole. */}}
 {{- $siteDesc := site.Language.Params.description | default site.Params.description }}
+{{- $generated := false }}
 {{- if .IsPage }}
   {{- $auto := partial "functions/summary.html" . }}
   {{- /* a short summary (manual split, short first paragraph): use the article text instead, code left out */}}
@@ -24,7 +29,7 @@
     {{- $text := .Content | replaceRE `<a [^>]*class="heading-anchor[^"]*"[^>]*>#</a>` "" | replaceRE `(?s)<pre[^>]*>.*?</pre>` " " | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace }}
     {{- if gt (strings.RuneCount $text) (strings.RuneCount $auto) }}{{ $auto = $text }}{{ end }}
   {{- end }}
-  {{- $siteDesc = $auto | default $siteDesc }}
+  {{- with $auto }}{{ $siteDesc = . }}{{ $generated = true }}{{ end }}
 {{- end }}
 {{- if and (not .IsPage) (not .IsHome) }}
   {{- $parts := slice .Title }}
@@ -39,12 +44,15 @@
   {{- $list := cond (gt (len $titles) 0) (printf "%s: %s" $head (delimit $titles " / ")) $head }}
   {{- /* few posts: add the site description so it isn't too short */}}
   {{- if and (lt (strings.RuneCount $list) 70) $siteDesc }}{{ $list = printf "%s · %s" $list $siteDesc }}{{ end }}
-  {{- $siteDesc = $list }}
+  {{- $siteDesc = $list }}{{ $generated = true }}
 {{- end }}
 {{- $src := dict "summary" .Params.summary "description" .Description "site" $siteDesc }}
-{{- $desc := "" }}{{ range site.Params.seo.metaDescriptionOrder | default (slice "summary" "description" "site") }}{{ $desc = $desc | default (index $src (lower .)) }}{{ end }}
+{{- $desc := "" }}{{ $from := "" }}
+{{- range $k := site.Params.seo.metaDescriptionOrder | default (slice "summary" "description" "site") }}
+  {{- if not $desc }}{{ with index $src (lower $k) }}{{ $desc = . }}{{ $from = lower $k }}{{ end }}{{ end }}
+{{- end }}
 {{- $desc = $desc | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace }}
-{{- if gt (strings.RuneCount $desc) 160 }}{{ $desc = printf "%s…" (substr $desc 0 159 | strings.TrimSpace) }}{{ end }}
+{{- if and $generated (eq $from "site") (gt (strings.RuneCount $desc) 160) }}{{ $desc = printf "%s…" (substr $desc 0 159 | strings.TrimSpace) }}{{ end }}
 {{- with $desc }}
 <meta name="description" content="{{ . }}">
 {{- end }}
