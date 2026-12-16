@@ -176,7 +176,7 @@
   @keyframes fg-blink { 50% { opacity: 0; } }
 
   /* Zen mode (article.showZenMode): hide the sidebar, centre a reading column */
-  .zen-mode [data-sidebar] { display: none; }
+  .zen-mode [data-sidebar] { display: none !important; } /* must beat the TOC sidebar's lg:block utility */
   .zen-mode [data-main] { @apply max-w-3xl mx-auto; }
 
   /* New-tab note from render-link.html: generated content keeps it out of .Plain, search, RSS and word count, but in the accessible name */
