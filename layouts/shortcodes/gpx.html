@@ -1,0 +1,75 @@
+{{- /* {{< gpx "file" "Title" >}} or {{< gpx src="file" title="Title" >}}: contour map, elevation profile and figures
+     for assets/gpx/file.gpx. Everything is worked out at build time. Only thinned coordinates and heights reach the
+     page; the .gpx itself (timestamps, heart rate) is not published. Map: js/gpx.js, loaded by partials/vendor.html. */ -}}
+{{- $name := "" }}{{ $title := "" }}
+{{- if .IsNamedParams }}{{ $name = .Get "src" }}{{ $title = .Get "title" }}{{ else }}{{ $name = .Get 0 }}{{ $title = .Get 1 }}{{ end }}
+{{- $title = $title | default (i18n "gpx.title") }}
+{{- $path := printf "gpx/%s.gpx" (strings.TrimSuffix ".gpx" $name) }}
+{{- $file := resources.Get $path }}
+{{- if not $file }}{{ errorf "gpx: assets/%s not found: %s" $path .Position }}{{ else }}
+{{- $g := $file.Content | transform.Unmarshal }}{{/* .Content: Hugo has no media type for .gpx */}}
+
+{{- /* points of every track and segment; one child is a map, several are a slice */}}
+{{- $pts := slice }}
+{{- $trks := $g.trk }}{{ if reflect.IsMap $trks }}{{ $trks = slice $trks }}{{ end }}
+{{- range $trks }}{{ $segs := .trkseg }}{{ if reflect.IsMap $segs }}{{ $segs = slice $segs }}{{ end }}
+  {{- range $segs }}{{ with .trkpt }}{{ $pts = $pts | append . }}{{ end }}{{ end }}{{ end }}
+
+{{- if lt (len $pts) 2 }}{{ errorf "gpx: assets/%s has no recorded track (<trk>): %s" $path .Position }}{{ else }}
+
+{{- /* Distance: sum of short flat steps. Climb: only counted once it passes 5 m, so GPS noise doesn't add up; shown to the nearest 10 m. */}}
+{{- $km := 0.0 }}{{ $up := 0.0 }}{{ $down := 0.0 }}{{ $ref := 0.0 }}{{ $hi := -9999.0 }}{{ $lo := 9999.0 }}
+{{- $plat := 0.0 }}{{ $plon := 0.0 }}{{ $all := slice }}{{ $flat := true }}{{ $far := 0.0 }}
+{{- range $i, $p := $pts }}
+  {{- $lat := float (index $p "-lat") }}{{ $lon := float (index $p "-lon") }}{{ $ele := float ($p.ele | default 0) }}{{ if $p.ele }}{{ $flat = false }}{{ end }}
+  {{- if $i }}
+    {{- $dy := mul (sub $lat $plat) 111.195 }}{{ $dx := mul (sub $lon $plon) 111.195 (math.Cos (mul $lat (div math.Pi 180))) }}
+    {{- $km = add $km (math.Sqrt (add (mul $dx $dx) (mul $dy $dy))) }}
+    {{- $d := sub $ele $ref }}
+    {{- if ge $d 5.0 }}{{ $up = add $up $d }}{{ $ref = $ele }}{{ else if le $d -5.0 }}{{ $down = sub $down $d }}{{ $ref = $ele }}{{ end }}
+  {{- else }}{{ $ref = $ele }}{{ end }}
+  {{- with index $all 0 }}
+    {{- $dy := mul (sub $lat .lat) 111.195 }}{{ $dx := mul (sub $lon .lon) 111.195 (math.Cos (mul $lat (div math.Pi 180))) }}
+    {{- $far = math.Max $far (math.Sqrt (add (mul $dx $dx) (mul $dy $dy))) }}
+  {{- end }}
+  {{- $hi = math.Max $hi $ele }}{{ $lo = math.Min $lo $ele }}{{ $plat = $lat }}{{ $plon = $lon }}
+  {{- $all = $all | append (dict "lat" $lat "lon" $lon "ele" $ele "km" $km) }}
+{{- end }}
+
+{{- /* thin to about 300 points, evenly spaced along the route; always keep the last one */}}
+{{- $km = math.Max $km 0.001 }}{{/* a track that never moves: no division by zero */}}
+{{- $step := div $km 300.0 }}{{ $next := 0.0 }}{{ $line := slice }}{{ $n := len $all }}
+{{- range $i, $p := $all }}
+  {{- if or (ge $p.km $next) (eq $i (sub $n 1)) }}{{ $line = $line | append $p }}{{ $next = add $p.km $step }}{{ end }}
+{{- end }}
+
+{{- if and (lt $lo 0.0) (gt $lo -10.0) }}{{ $lo = 0.0 }}{{ end }}{{/* a start on the shore: GPS error, not below sea level */}}
+{{- /* elevation profile, 800 x 140, at least 50 m of height so a flat walk looks flat */}}
+{{- $span := math.Max 50.0 (sub $hi $lo) }}{{ $d := slice }}{{ $ll := slice }}
+{{- range $line }}
+  {{- $d = $d | append (printf "%.1f,%.1f" (mul 800 (div .km $km)) (sub 130 (mul 120 (div (sub .ele $lo) $span)))) }}
+  {{- $ll = $ll | append (printf "[%.5f,%.5f]" .lat .lon) }}
+{{- end }}
+{{- $d = delimit $d " " }}
+<section class="gpx not-prose" aria-label="{{ $title }}">
+  <p class="gpx-title">{{ $title }}</p>
+  <div class="gpx-map" data-gpx="[{{ delimit $ll "," }}]" role="region" aria-label="{{ i18n "gpx.map_label" (dict "Title" $title "Distance" (partial "inline/gpx-km.html" $km)) }}"></div>
+  <dl>
+    <div><dt>{{ i18n "gpx.distance" }}</dt><dd>{{ partial "inline/gpx-km.html" $km }}</dd></div>
+    {{- if $flat }}{{/* a swim: no heights recorded */}}
+    <div><dt>{{ i18n "gpx.farthest" }}</dt><dd>{{ partial "inline/gpx-km.html" $far }}</dd></div>
+    {{- else }}
+    <div><dt>{{ i18n "gpx.ascent" }}</dt><dd>{{ mul (math.Round (div $up 10)) 10 }} m</dd></div>
+    <div><dt>{{ i18n "gpx.descent" }}</dt><dd>{{ mul (math.Round (div $down 10)) 10 }} m</dd></div>
+    <div><dt>{{ i18n "gpx.highest" }}</dt><dd>{{ printf "%.0f" $hi }} m</dd></div>
+    {{- end }}
+  </dl>
+  {{- if not $flat }}
+  <svg viewBox="0 0 800 140" preserveAspectRatio="none" role="img" aria-label="{{ i18n "gpx.profile_label" (dict "Low" (printf "%.0f" $lo) "High" (printf "%.0f" $hi)) }}">
+    <polygon points="0,140 {{ $d }} 800,140"/><polyline points="{{ $d }}"/>
+  </svg>
+  <p class="gpx-axis"><span>0 km</span><span>{{ printf "%.0f–%.0f m" $lo $hi }}</span><span>{{ printf "%.1f" $km }} km</span></p>
+  {{- end }}
+</section>
+{{- end }}{{ end -}}
+{{- define "partials/inline/gpx-km.html" }}{{ return cond (lt . 1.0) (printf "%.0f m" (mul (math.Round (mul . 100)) 10.0)) (printf "%.1f km" .) }}{{ end -}}

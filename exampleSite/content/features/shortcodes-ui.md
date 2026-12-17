@@ -11,7 +11,7 @@ featureimage = "/images/desk.jpg"
 +++
 
 {{< lead >}}
-FolioGrid ships with 47 shortcodes styled to match the magazine grid. This page demonstrates the core UI, layout and editorial components — using the `background` hero style.
+FolioGrid ships with 48 shortcodes styled to match the magazine grid. This page demonstrates the core UI, layout and editorial components — using the `background` hero style.
 {{< /lead >}}
 
 ## Alerts & Admonitions
@@ -69,7 +69,7 @@ FolioGrid's blockquote render hook turns standard Markdown alerts into styled ad
 ## Stats
 
 {{< stats columns="3" >}}
-  {{< stat value="47" label="Shortcodes" >}}
+  {{< stat value="48" label="Shortcodes" >}}
   Ready-to-use editorial, layout, media and data components.
   {{< /stat >}}
   {{< stat value="8" label="Homepage Blocks" >}}
@@ -140,7 +140,7 @@ On article pages that have a Table of Contents, the sidebar automatically displa
   {{< timelineItem icon="star" header="Theme Architecture" badge="Step 1" subheader="Tailwind CSS 4 + Hugo 0.146+" md="true" >}}
   Built around semantic CSS variables (`--c-bg`, `--c-head`, `--c-accent`) and a precompiled stylesheet.
   {{< /timelineItem >}}
-  {{< timelineItem icon="code" header="Blowfish Compatibility" badge="Step 2" subheader="Familiar params & 47 shortcodes" md="true" >}}
+  {{< timelineItem icon="code" header="Blowfish Compatibility" badge="Step 2" subheader="Familiar params & 48 shortcodes" md="true" >}}
   Drop-in support for Blowfish front matter, partials and shortcodes with an editorial magazine aesthetic.
   {{< /timelineItem >}}
   {{< timelineItem icon="globe" header="Multilingual & SEO Ready" badge="Step 3" subheader="EN · 繁體中文 · 简体中文 · llms.txt" md="true" >}}

@@ -118,6 +118,18 @@ cookie_notice:
 kofi:
   support_me: "支持我"
 
+gpx:
+  title: "路线图"
+  distance: "距离"
+  ascent: "累计爬升"
+  descent: "累计下降"
+  highest: "最高点"
+  farthest: "离起点最远"
+  start: "起点"
+  finish: "终点"
+  map_label: "路线地图：{{ .Title }}，{{ .Distance }}"
+  profile_label: "海拔剖面图，{{ .Low }} m 至 {{ .High }} m"
+
 foliogrid:
   menu: "菜单"
   by: "作者"

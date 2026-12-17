@@ -79,10 +79,15 @@ enableRobotsTXT = true
     parent = "features"
     weight = 5
   [[menus.main]]
+    name = "Route Maps (GPX)"
+    pageRef = "/features/route-maps"
+    parent = "features"
+    weight = 6
+  [[menus.main]]
     name = "Archive"
     pageRef = "/archive"
     parent = "features"
-    weight = 6
+    weight = 7
   [[menus.main]]
     name = "About"
     pageRef = "/about"

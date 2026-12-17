@@ -114,6 +114,18 @@ admonition:
 kofi:
   support_me: "Support me"
 
+gpx:
+  title: "Route map"
+  distance: "Distance"
+  ascent: "Ascent"
+  descent: "Descent"
+  highest: "Highest point"
+  farthest: "Farthest from start"
+  start: "Start"
+  finish: "Finish"
+  map_label: "Map of the route: {{ .Title }}, {{ .Distance }}"
+  profile_label: "Elevation profile, from {{ .Low }} m to {{ .High }} m"
+
 foliogrid:
   menu: "Menu"
   by: "By"

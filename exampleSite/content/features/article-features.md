@@ -18,7 +18,7 @@ Beyond shortcodes, FolioGrid includes a complete set of editorial reading featur
 
 ## Article Hero Styles
 
-Each part of this four-article series uses a different `heroStyle` so you can compare them directly:
+The first four parts of this series each use a different `heroStyle` so you can compare them directly:
 
 | Hero Style | Description | Live Example |
 |---|---|---|
@@ -51,7 +51,7 @@ When a page lists `authors = ["alex", "maya"]` in its front matter and matching 
 
 ## Series, Related Content & Sharing
 
-- **Series:** Open the **Part of a series: FolioGrid Showcase** panel at the top or bottom of this article to jump between all four showcase guides.
+- **Series:** Open the **Part of a series: FolioGrid Showcase** panel at the top or bottom of this article to jump between all five showcase guides.
 - **Sharing Links:** Scroll to the bottom of the article for one-click social sharing buttons (X/Twitter, Bluesky, Mastodon, LinkedIn, Reddit and Email).
 - **Related Articles:** Below the sharing links, Hugo's related content engine surfaces other posts sharing tags or topics.
 

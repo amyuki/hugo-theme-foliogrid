@@ -31,11 +31,12 @@ FolioGrid uses the **same configuration parameters and partial names as [Blowfis
 - Zen mode, word count, reading time and "last updated" dates
 - Firebase views and likes
 - Client-side search powered by Fuse.js
-- 47 shortcodes, including:
+- 48 shortcodes, including:
   - alerts and admonitions, accordions, tabs, carousels and galleries with a lightbox
   - timelines, steps, stats and feature grids
   - GitHub / GitLab / Gitea / Forgejo / Codeberg / Hugging Face repo cards with live star counts
   - Mermaid diagrams, Chart.js charts, KaTeX maths and TypeIt
+  - route maps from GPX files, with distance, ascent and an elevation profile
   - YouTube Lite and video embeds, plus buttons and badges
 - Image zoom on article images
 - SEO and sharing:
@@ -220,6 +221,30 @@ Browser and search-result titles read `Page title · Site title`. A page with `s
 titleSeparator = "|"
 ```
 
+### Route maps (GPX)
+
+Put a recorded track in your site's `assets/gpx/` folder and name it in a post:
+
+```go-html-template
+{{< gpx "ridge-walk" "Morning ridge walk" >}}
+```
+
+This shows `assets/gpx/ridge-walk.gpx` on a contour map, with distance, ascent, descent, highest point and an elevation profile. A track without heights shows how far it gets from the start instead. Named parameters work too: `{{< gpx src="ridge-walk" title="Morning ridge walk" >}}`.
+
+The figures are worked out when Hugo builds the site. Leaflet is bundled with the theme and loads only when a map is about to scroll into view.
+
+> **Privacy:** GPX files hold timestamps, and often heart rate. Keep them in `assets/gpx/`: the theme publishes only thinned coordinates and heights from there. Files in `static/` or in a post's own folder are published as they are. The map shows where a track starts, so trim it first if it starts at your home, for example with [gpx.studio](https://gpx.studio/).
+
+Map tiles come from [OpenTopoMap](https://opentopomap.org/), a free volunteer service, so each reader's browser contacts their server. To use another tile service:
+
+```toml
+# params.toml
+[gpx]
+  tiles = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+  attribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  maxZoom = 19
+```
+
 ### Colours and fonts
 
 Set `colorScheme = "<name>"` and create `assets/css/schemes/<name>.css` in your site to override the theme's colour variables:
@@ -269,7 +294,7 @@ The demo needs GitHub Pages enabled once: **Settings → Pages → Source: GitHu
 ## Credits
 
 - Parameter and partial naming, translations and several data files follow [Blowfish](https://github.com/nunocoracao/blowfish) by Nuno Coração (MIT).
-- Bundled libraries: [Fuse.js](https://www.fusejs.io/), [KaTeX](https://katex.org/), [Mermaid](https://mermaid.js.org/), [Chart.js](https://www.chartjs.org/), [Packery](https://packery.metafizzy.co/) and [lite-youtube-embed](https://github.com/paulirish/lite-youtube-embed).
+- Bundled libraries: [Fuse.js](https://www.fusejs.io/), [KaTeX](https://katex.org/), [Mermaid](https://mermaid.js.org/), [Chart.js](https://www.chartjs.org/), [Packery](https://packery.metafizzy.co/), [Leaflet](https://leafletjs.com/) and [lite-youtube-embed](https://github.com/paulirish/lite-youtube-embed).
 - Icons from [Font Awesome Free](https://fontawesome.com/) (CC BY 4.0).
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the full list of third-party files and their licences.

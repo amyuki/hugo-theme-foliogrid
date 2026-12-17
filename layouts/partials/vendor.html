@@ -23,6 +23,17 @@
   {{- partial "inline/vendor-js.html" (dict "defer" true "js" (slice (resources.Get "lib/packery/packery.pkgd.min.js") $init | resources.Concat "js/gallery.bundle.js")) }}
 {{- end }}
 
+{{- /* Route maps: gpx.js fetches Leaflet itself, when a map is about to scroll into view. Other map tiles: params.gpx */}}
+{{- if .HasShortcode "gpx" }}
+  {{- partial "inline/vendor-css.html" (resources.Get "css/gpx.css" | minify) }}
+  {{- $lib := resources.Get "lib/leaflet/leaflet.js" | fingerprint }}{{ $css := resources.Get "lib/leaflet/leaflet.css" | fingerprint }}
+  {{- $cfg := site.Params.gpx | default dict }}
+  {{- $credit := $cfg.attribution | default `&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, SRTM | &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)` }}
+  {{- with resources.Get "js/gpx.js" | minify | fingerprint }}
+<script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" data-js="{{ $lib.RelPermalink }}" data-css="{{ $css.RelPermalink }}" data-tiles="{{ $cfg.tiles | default "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png" }}" data-zoom="{{ $cfg.maxZoom | default 17 }}" data-attribution="{{ $credit }}" data-start="{{ i18n "gpx.start" }}" data-finish="{{ i18n "gpx.finish" }}"></script>
+  {{- end }}
+{{- end }}
+
 {{- if .HasShortcode "youtubeLite" }}
   {{- partial "inline/vendor-css.html" (resources.Get "lib/lite-youtube-embed/lite-yt-embed.css") }}
   {{- partial "inline/vendor-js.html" (dict "js" (resources.Get "lib/lite-youtube-embed/lite-yt-embed.js")) }}
