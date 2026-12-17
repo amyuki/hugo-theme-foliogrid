@@ -67,6 +67,8 @@ FolioGrid uses the **same configuration parameters and partial names as [Blowfis
    theme = "hugo-theme-foliogrid"
    ```
 
+3. Run `hugo server` and open the address it prints.
+
 To update the theme later, run `git submodule update --remote --merge`.
 
 ### Hugo Modules
