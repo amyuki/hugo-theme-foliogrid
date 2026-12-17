@@ -1,2 +1,4 @@
-{{/* Hero image URL: featureimage → bundle *background*|*feature*|*cover*|*thumbnail* → defaultBackgroundImage */}}
-{{- return partial "functions/image-url.html" (dict "page" . "frontMatter" true "globs" (slice "*background*" "*feature*" "*cover*" "*thumbnail*") "fallback" site.Params.defaultBackgroundImage "width" 1600) }}
+{{/* Hero image URL: featureimage → bundle *background*|*feature*|*cover*|*thumbnail* → defaultBackgroundImage.
+     Context: page, or dict "page" "width" (default 1600). */}}
+{{- $p := . }}{{ $w := 1600 }}{{ if reflect.IsMap . }}{{ $p = .page }}{{ $w = .width }}{{ end }}
+{{- return partial "functions/image-url.html" (dict "page" $p "frontMatter" true "globs" (slice "*background*" "*feature*" "*cover*" "*thumbnail*") "fallback" site.Params.defaultBackgroundImage "width" $w "convert" true) }}
