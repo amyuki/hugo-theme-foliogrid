@@ -8,7 +8,7 @@
 {{- $lang := site.Language.Locale }}
 
 {{- /* Person: site author (params.author), or a page's first `authors` entry from data/authors/ */}}
-{{- $siteAuthor := site.Language.Params.author | default site.Params.author }}
+{{- $siteAuthor := site.Language.Params.author | default site.Params.author | default dict }}
 {{- $personID := print $home "#/schema/person" }}
 {{- $sitePerson := partial "inline/schema-person.html" (dict "a" $siteAuthor "id" $personID) }}
 
@@ -25,14 +25,15 @@
   {{- $page := dict "@type" "WebPage" "@id" $url "url" $url "name" .Title "isPartOf" (dict "@id" (print $home "#website")) }}
   {{- with $lang }}{{ $page = merge $page (dict "inLanguage" .) }}{{ end }}
 
-  {{- $authorRef := dict "@id" $personID }}
+  {{- $authorRef := "" }}{{ with $siteAuthor.name }}{{ $authorRef = dict "@id" $personID }}{{ end }}
   {{- with .Params.authors }}{{ with index hugo.Data.authors (index . 0 | lower) }}
     {{- $p := partial "inline/schema-person.html" (dict "a" . "id" (print $url "#/schema/author")) }}
     {{- $graph = $graph | append $p }}{{ $authorRef = dict "@id" (index $p "@id") }}
   {{- end }}{{ end }}
 
   {{- $art := dict "@type" "Article" "@id" (print $url "#article") "isPartOf" (dict "@id" $url) "mainEntityOfPage" (dict "@id" $url)
-        "headline" .Title "author" $authorRef "wordCount" .WordCount }}
+        "headline" .Title "wordCount" .WordCount }}
+  {{- with $authorRef }}{{ $art = merge $art (dict "author" .) }}{{ end }}
   {{- with $siteAuthor.name }}{{ $art = merge $art (dict "publisher" (dict "@id" $personID)) }}{{ end }}
   {{- with .Section }}{{ $art = merge $art (dict "articleSection" ((site.GetPage .).Title | default .)) }}{{ end }}
   {{- with .Description }}{{ $art = merge $art (dict "description" .) }}{{ $page = merge $page (dict "description" .) }}{{ end }}
