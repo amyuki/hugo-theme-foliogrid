@@ -1,6 +1,6 @@
 {{/* Meta line. Context: page, or dict "context" page "scope" "list|single".
      The author is left out on the homepage unless homepage.showAuthor = true.
-     [By author] · date · updated · words · reading time · edit · zen · draft */}}
+     [By author] · date · updated (single only) · words · reading time · edit · zen · draft */}}
 {{- $p := . }}{{ $scope := "" }}
 {{- if reflect.IsMap . }}{{ $p = .context }}{{ $scope = .scope }}{{ end }}
 {{- $single := eq $scope "single" }}
@@ -15,7 +15,7 @@
 {{- if $showDate }}
   {{- $items = $items | append (printf `<time datetime="%s">%s</time>` ($p.Date.Format "2006-01-02T15:04:05Z07:00") (partial "functions/date.html" $p.Date)) }}
 {{- end }}
-{{- if and (partial "functions/param.html" (merge $P (dict "key" "showDateUpdated" "default" false))) (gt $p.Lastmod.Year 1) (ne (partial "functions/date.html" $p.Date) (partial "functions/date.html" $p.Lastmod)) }}
+{{- if and $single (partial "functions/param.html" (merge $P (dict "key" "showDateUpdated" "default" false))) (gt $p.Lastmod.Year 1) (ne (partial "functions/date.html" $p.Date) (partial "functions/date.html" $p.Lastmod)) }}
   {{- $items = $items | append (printf `<time datetime="%s">%s</time>` ($p.Lastmod.Format "2006-01-02T15:04:05Z07:00") (i18n "article.date_updated" (dict "Date" (partial "functions/date.html" $p.Lastmod)))) }}
 {{- end }}
 {{- if and (partial "functions/param.html" (merge $P (dict "key" "showWordCount" "default" true))) $p.WordCount }}
