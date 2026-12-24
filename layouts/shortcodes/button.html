@@ -1,8 +1,13 @@
-{{- /* button: href | pageRef, target, rel, icon (icon name, shown before the text). Inner = label (an inline icon shortcode also aligns).
+{{- /* button: href | pageRef, target, rel, icon (icon name), iconPosition (left | right), version + repo (a version badge;
+     version="latest" looks up the repo's newest release, see functions/release-version.html). Inner = label.
      Several buttons side by side: wrap them in the buttons shortcode. */ -}}
 {{- $href := .Get "href" }}{{ with .Get "pageRef" }}{{ $href = relref $.Page . }}{{ end -}}
 {{- $rel := .Get "rel" | default (cond (eq (.Get "target") "_blank") "noopener" "") -}}
+{{- $icon := .Get "icon" }}{{ $right := eq (.Get "iconPosition") "right" -}}
+{{- $version := "" }}{{ with .Get "version" }}{{ $version = partialCached "functions/release-version.html" (dict "version" . "repo" ($.Get "repo")) . ($.Get "repo") }}{{ end -}}
 <a role="button" class="not-prose inline-flex items-center justify-center gap-2 px-6 py-3 bg-btn text-white! no-underline! font-heading font-semibold uppercase text-sm leading-none hover:opacity-80 [&_.icon]:align-middle"
   {{- with $href }} href="{{ partial "functions/url.html" . }}"{{ end }}{{ with .Get "target" }} target="{{ . }}"{{ end }}{{ with $rel }} rel="{{ . }}"{{ end }}>
-  {{- with .Get "icon" }}{{ partial "icon.html" . }}{{ end }}{{ .Inner | strings.TrimSpace }}</a>
+  {{- if and $icon (not $right) }}{{ partial "icon.html" $icon }}{{ end }}{{ .Inner | strings.TrimSpace }}
+  {{- with $version }}<span class="border-s border-current/35 ps-2 font-mono normal-case font-medium">{{ . }}</span>{{ end }}
+  {{- if and $icon $right }}{{ partial "icon.html" $icon }}{{ end }}</a>
 {{- /* trim */ -}}

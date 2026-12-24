@@ -1,7 +1,7 @@
 {{- /* llms.txt (https://llmstxt.org): site title, description, then every section's pages as links.
      Enable with outputs.home = [..., "LLMS"]. Pages with searchHidden are skipped. */ -}}
 {{- define "partials/inline/llms-desc.html" -}}
-{{- with .Params.description | default .Summary | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace }}: {{ . }}{{ end -}}
+{{- with .Description | default .Summary | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace }}: {{ . }}{{ end -}}
 {{- end -}}
 {{- define "partials/inline/llms-section.html" -}}
 {{- $s := .section }}

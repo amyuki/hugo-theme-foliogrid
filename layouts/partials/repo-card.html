@@ -1,6 +1,6 @@
 {{/* Repository card (github, gitlab, gitea, forgejo, codeberg, huggingface, ansible shortcodes).
      dict: id, url, api (JSON URL refreshed in the browser; stat.field / description name its keys), icon (name) or svg, title, description, lang (text), dot (colour key, default lang), thumb, label, stats [{icon, value}], tags */}}
-<a id="{{ .id }}" href="{{ .url }}"{{ with .api }} data-repo-api="{{ . }}"{{ end }} target="_blank" rel="noopener" class="not-prose block border border-line bg-card hover:border-head transition-colors">
+<a id="{{ .id }}" href="{{ .url }}"{{ with .api }} data-repo-api="{{ . }}"{{ end }} target="_blank" rel="noopener" data-new-tab-note="{{ i18n "article.opens_new_tab" }}" class="not-prose block border border-line bg-card hover:border-head transition-colors">
   {{- with .thumb }}<img src="{{ . }}" alt="" loading="lazy" class="nozoom block w-full border-b border-line">{{ end }}
   <div class="p-5">
     <div class="flex items-center gap-2 text-head">

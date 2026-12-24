@@ -74,6 +74,8 @@ search:
   open_button_title: "Search (/ or ⌘K)"
   close_button_title: "Close (Esc)"
   input_placeholder: "Search"
+  no_results: "No results found."
+  results_count: "Results: %d"
 
 sharing:
   email: "Send via email"
@@ -132,7 +134,6 @@ foliogrid:
   featured: "Featured"
   latest: "Latest"
   more: "More Stories"
-  no_results: "No results found."
   popular: "Popular Tags"
   prev_post: "Previous Post"
   next_post: "Next Post"

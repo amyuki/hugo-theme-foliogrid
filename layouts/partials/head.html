@@ -6,11 +6,12 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
 
-{{- /* <title>: "Page · Site"; params.titleSeparator changes the "·". A front-matter seoTitle is used as is, without the site name */}}
+{{- /* <title>: "Page · Site"; params.titleSeparator changes the "·", params.seo.disableTitleSuffix drops " · Site".
+     A front-matter seoTitle is used as is, without the site name */}}
 {{- $sep := site.Params.titleSeparator | default "·" }}
 {{- $title := site.Title }}
 {{- with .Params.seoTitle }}{{ $title = plainify . }}
-{{- else }}{{ if not $.IsHome }}{{ $title = printf "%s %s %s" ($.Title | plainify) $sep site.Title }}{{ end }}
+{{- else }}{{ if not $.IsHome }}{{ $title = cond (site.Params.seo.disableTitleSuffix | default false) ($.Title | plainify) (printf "%s %s %s" ($.Title | plainify) $sep site.Title) }}{{ end }}
 {{- end }}
 {{- $title = emojify $title }}
 <title>{{ $title }}</title>
@@ -46,7 +47,7 @@
   {{- if and (lt (strings.RuneCount $list) 70) $siteDesc }}{{ $list = printf "%s · %s" $list $siteDesc }}{{ end }}
   {{- $siteDesc = $list }}{{ $generated = true }}
 {{- end }}
-{{- $src := dict "summary" .Params.summary "description" .Description "site" $siteDesc }}
+{{- $src := dict "summary" .RawSummary "description" .Description "site" $siteDesc }}
 {{- $desc := "" }}{{ $from := "" }}
 {{- range $k := site.Params.seo.metaDescriptionOrder | default (slice "summary" "description" "site") }}
   {{- if not $desc }}{{ with index $src (lower $k) }}{{ $desc = . }}{{ $from = lower $k }}{{ end }}{{ end }}
@@ -180,7 +181,11 @@
 {{- if not site.Params.disableImageZoom }}{{ $css = $css | append (resources.Get "lib/zoom/style.css") }}{{ end }}{{/* same bundle name on every page, so not per-page */}}
 {{- with resources.Get "css/custom.css" }}{{ $css = $css | append . }}{{ end }}
 {{- $css = $css | resources.Concat "css/main.bundle.css" | minify | fingerprint $alg }}
+{{- if site.Params.inlineCSS }}{{/* one less render-blocking request, no cross-page caching */}}
+<style>{{ $css.Content | safeCSS }}</style>
+{{- else }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+{{- end }}
 
 {{- $js := slice }}
 {{- if site.Params.enableSearch }}

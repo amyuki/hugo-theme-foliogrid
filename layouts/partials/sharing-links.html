@@ -5,8 +5,9 @@
 <section class="flex flex-wrap items-center gap-2 mt-10">
   <span class="fg-cat me-2">{{ i18n "foliogrid.share" }}</span>
   {{- range . }}{{ with index $links . }}
+    {{- $label := cond (hasPrefix .url "mailto:") (i18n .title) (printf "%s (%s)" (i18n .title) (i18n "article.opens_new_tab")) }}
     {{- $href := cond (eq .icon "mastodon") (printf .url (replace $u "+" "%20") (replace $t "+" "%20")) (printf .url $u $t) }}
-  <a href="{{ $href | safeURL }}" target="_blank" rel="noopener noreferrer" title="{{ i18n .title }}" aria-label="{{ i18n .title }}"
+  <a href="{{ $href | safeURL }}" target="_blank" rel="noopener noreferrer" title="{{ $label }}" aria-label="{{ $label }}"
      class="inline-flex items-center justify-center size-10 border border-line text-head hover:bg-head hover:border-head hover:text-bg">{{ partial "icon.html" .icon }}</a>
   {{- end }}{{ end }}
 </section>

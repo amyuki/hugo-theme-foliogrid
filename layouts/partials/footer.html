@@ -33,9 +33,10 @@
         </p>
         {{- end }}
         {{- if ne $f.showThemeAttribution false }}
+        {{- $note := i18n "article.opens_new_tab" | htmlEscape }}
         <p class="text-muted">{{ i18n "footer.powered_by" (dict
-          "Hugo" `<a href="https://gohugo.io/" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 hover:text-head">Hugo</a>`
-          "Theme" `<a href="https://github.com/amyuki/hugo-theme-foliogrid" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 hover:text-head">FolioGrid</a>`) | safeHTML }}</p>
+          "Hugo" (printf `<a href="https://gohugo.io/" target="_blank" rel="noopener noreferrer" data-new-tab-note="%[1]s" class="underline underline-offset-2 hover:text-head">Hugo</a>` $note)
+          "Theme" (printf `<a href="https://github.com/amyuki/hugo-theme-foliogrid" target="_blank" rel="noopener noreferrer" data-new-tab-note="%[1]s" class="underline underline-offset-2 hover:text-head">FolioGrid</a>` $note)) | safeHTML }}</p>
         {{- end }}
       </div>
       <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">

@@ -2,5 +2,6 @@
 {{- $links := . }}
 {{- if not (reflect.IsSlice .) }}{{ $links = (site.Language.Params.author | default site.Params.author).links }}{{ end }}
 {{- range $links }}{{ range $name, $url := . }}
-<a href="{{ partial "functions/url.html" $url }}" {{ if strings.Contains $url "://" }}target="_blank" rel="me noopener noreferrer"{{ end }} class="hover:text-accent" aria-label="{{ $name }}" title="{{ $name }}">{{ partial "icon.html" $name }}</a>
+{{- $newTab := strings.Contains $url "://" }}{{ $label := cond $newTab (printf "%s (%s)" $name (i18n "article.opens_new_tab")) $name }}
+<a href="{{ partial "functions/url.html" $url }}" {{ if $newTab }}target="_blank" rel="me noopener noreferrer"{{ end }} class="hover:text-accent" aria-label="{{ $label }}" title="{{ $label }}">{{ partial "icon.html" $name }}</a>
 {{- end }}{{ end }}

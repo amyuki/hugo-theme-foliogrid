@@ -72,6 +72,8 @@ search:
   open_button_title: "搜索 (/)"
   close_button_title: "关闭 (Esc)"
   input_placeholder: "搜索"
+  no_results: "没有找到相关文章。"
+  results_count: "结果: %d"
 
 sharing:
   email: "通过电子邮件发送"
@@ -136,7 +138,6 @@ foliogrid:
   featured: "精选"
   latest: "最新文章"
   more: "更多文章"
-  no_results: "没有找到相关文章。"
   popular: "热门标签"
   prev_post: "上一篇"
   next_post: "下一篇"

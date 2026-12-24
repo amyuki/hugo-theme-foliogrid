@@ -1,7 +1,8 @@
 {{- $u := site.Params.umamiAnalytics }}
 {{- $src := cond (isset $u "domain") (printf "https://%s/%s" $u.domain ($u.scriptName | default "script.js")) "https://analytics.umami.is/script.js" }}
-<script data-id="umami-script" async src="{{ $src }}" data-website-id="{{ $u.websiteid }}"
+<script data-id="umami-script" defer src="{{ $src }}" data-website-id="{{ $u.websiteid }}"
   {{- with $u.integrity }} integrity="{{ . }}" crossorigin="anonymous"{{ end }}
+  {{- with $u.beforeSend }} data-before-send="{{ . }}"{{ end }}
   {{- with $u.dataDomains }} data-domains="{{ . }}"{{ end }}
   data-do-not-track="{{ $u.doNotTrack | default false }}"></script>
 {{- if ne $u.enableTrackEvent false }}

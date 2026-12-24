@@ -3,7 +3,12 @@
 @source "../../layouts";
 @source "../js";
 
-@custom-variant dark (&:where(.dark, .dark *));
+/* Dark mode never matches print: pages print light even when the reader is in dark mode */
+@custom-variant dark {
+  @media not print {
+    &:where(.dark, .dark *) { @slot; }
+  }
+}
 
 /* Design tokens, swappable per scope (.band-dark) */
 :root {
@@ -17,18 +22,20 @@
   --c-card: #ffffff;
   --font-cjk: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC";
 }
-.dark,
-.band-dark {
-  --c-bg: #161616;
-  --c-head: #ffffff;
-  --c-body: #dddddd;
-  --c-muted: #888888;
-  --c-accent: #888888;
-  --c-btn: #333333;
-  --c-line: rgba(128, 128, 128, 0.25);
-  --c-card: #111111;
+@media not print {
+  .dark,
+  .band-dark {
+    --c-bg: #161616;
+    --c-head: #ffffff;
+    --c-body: #dddddd;
+    --c-muted: #888888;
+    --c-accent: #888888;
+    --c-btn: #333333;
+    --c-line: rgba(128, 128, 128, 0.25);
+    --c-card: #111111;
+  }
+  .band-dark { --c-bg: #050505; }
 }
-.band-dark { --c-bg: #050505; }
 
 @theme inline {
   --color-bg: var(--c-bg);
@@ -122,9 +129,10 @@
   .highlight-wrapper .codeblock-title + pre { @apply rounded-t-none mt-0; }
   .copy-button {
     @apply absolute top-2 right-2 z-10 px-2 py-1 font-heading font-semibold text-[11px] uppercase tracking-wide
-           bg-black/60 text-white opacity-0 transition-opacity cursor-pointer;
+           bg-black/60 text-white opacity-0 pointer-events-none transition-opacity cursor-pointer;
   }
-  .highlight-wrapper:hover .copy-button, .copy-button:focus { @apply opacity-100; }
+  /* Hidden with opacity (not visibility) so it stays keyboard-focusable; pointer-events lets taps through while hidden */
+  .highlight-wrapper:hover .copy-button, .copy-button:focus-visible { @apply opacity-100 pointer-events-auto; }
   .highlight-wrapper:has(.codeblock-title) .copy-button { @apply top-11; }
 
   /* Admonitions (GitHub alerts): tinted panel + coloured left rule */

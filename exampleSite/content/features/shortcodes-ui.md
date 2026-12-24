@@ -155,6 +155,7 @@ On article pages that have a Table of Contents, the sidebar automatically displa
 {{< buttons align="start" >}}
   {{< button pageRef="/features/diagrams-charts-math" icon="code" >}}Next: Diagrams & Math{{< /button >}}
   {{< button href="https://github.com/amyuki/hugo-theme-foliogrid" target="_blank" icon="github" >}}GitHub Repo{{< /button >}}
+  {{< button href="https://github.com/amyuki/hugo-theme-foliogrid/releases/latest" target="_blank" icon="download" version="latest" repo="https://github.com/amyuki/hugo-theme-foliogrid" >}}Download{{< /button >}}
 {{< /buttons >}}
 
 ### Badges & Inline Icons

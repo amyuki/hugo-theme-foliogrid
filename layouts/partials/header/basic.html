@@ -20,7 +20,7 @@
         {{- $cls := printf "flex items-center gap-1 px-4 %s" (cond $active "text-accent" "text-head hover:text-accent") }}
         {{- $label := partial "inline/menu-label.html" . }}
         {{- if .URL }}
-        <a href="{{ .URL }}"{{ if strings.HasPrefix .URL "http" }} target="_blank" rel="noopener"{{ end }} class="{{ $cls }}"{{ if .HasChildren }} aria-haspopup="true"{{ end }}>{{ $label }}</a>
+        <a href="{{ .URL }}"{{ if strings.HasPrefix .URL "http" }} target="_blank" rel="noopener" data-new-tab-note="{{ i18n "article.opens_new_tab" }}"{{ end }} class="{{ $cls }}"{{ if .HasChildren }} aria-haspopup="true"{{ end }}>{{ $label }}</a>
         {{- else }}{{/* a dropdown parent with no page of its own */}}
         <button type="button" class="{{ $cls }} font-semibold uppercase cursor-pointer" aria-haspopup="true">{{ $label }}</button>
         {{- end }}

@@ -8,9 +8,20 @@
   });
 
   // Small-screen menu (drawer / fullscreen / dropdown)
+  // Focus moves into the menu when it opens and back to the opener when it closes.
+  let opener;
   const setMenu = (open) => {
+    const was = root.classList.contains("drawer-open");
     root.classList.toggle("drawer-open", open);
     document.querySelectorAll("[data-drawer-open]").forEach((b) => b.setAttribute("aria-expanded", open));
+    if (open && !was) {
+      opener = document.activeElement;
+      const btn = document.querySelector("[data-drawer] [data-drawer-close]");
+      // The drawer is still hidden in this frame (visibility transition): retry for a few frames.
+      let n = 0;
+      const f = () => { if (!btn || !root.classList.contains("drawer-open")) return; btn.focus(); if (document.activeElement !== btn && n++ < 30) requestAnimationFrame(f); };
+      f();
+    } else if (!open && was) opener?.focus();
   };
   on("[data-drawer-open]", () => setMenu(!root.classList.contains("drawer-open")));
   on("[data-drawer-close],[data-drawer-backdrop]", () => setMenu(false));
@@ -49,6 +60,15 @@
   if (box) {
     const input = document.getElementById("search-input");
     const out = document.getElementById("search-results");
+    // Screen readers: announce the result count once typing pauses (the "no results" line is announced the same way)
+    const status = document.getElementById("search-status");
+    let statusTimer;
+    const announce = (n) => {
+      clearTimeout(statusTimer);
+      status.textContent = "";
+      if (n < 0) return;
+      statusTimer = setTimeout(() => (status.textContent = n ? status.dataset.resultsCount.replace("%d", n) : out.dataset.empty), 350);
+    };
     on("[data-search-open]", open);
     on("[data-search-close]", close);
     box.addEventListener("click", (e) => e.target === box && close());
@@ -56,8 +76,9 @@
       if (!fuse) return;
       const q = input.value.trim();
       out.replaceChildren();
-      if (!q) return;
+      if (!q) return announce(-1);
       const hits = fuse.search(q, { limit: 12 });
+      announce(hits.length);
       if (!hits.length) {
         const li = document.createElement("li");
         li.className = "px-5 py-6 text-muted";
@@ -141,7 +162,21 @@
 
   // Code copy (params.enableCodeCopy). Skips line-number spans (they are user-select:none).
   const copyLabel = document.body.dataset.codeCopy;
-  if (copyLabel) {
+  if (copyLabel && $$(".highlight-wrapper").length) {
+    // A changed button label is not announced, so "Copied" also goes to a live region (emptied first, so a repeat speaks)
+    const live = document.createElement("div");
+    live.className = "sr-only";
+    live.setAttribute("role", "status");
+    document.body.append(live);
+    let liveTimer;
+    const announce = (t) => {
+      clearTimeout(liveTimer);
+      live.textContent = "";
+      liveTimer = setTimeout(() => {
+        live.textContent = t;
+        liveTimer = setTimeout(() => (live.textContent = ""), 2000);
+      }, 50);
+    };
     for (const w of $$(".highlight-wrapper")) {
       const code = w.querySelector("pre code") || w.querySelector("pre");
       if (!code) continue;
@@ -161,6 +196,7 @@
         try {
           await navigator.clipboard.writeText(text);
           b.textContent = document.body.dataset.codeCopied;
+          announce(b.textContent);
         } catch {
           b.textContent = "✕";
         }

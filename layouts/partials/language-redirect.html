@@ -1,5 +1,6 @@
 {{/* Redirect to the visitor's language (params.languageRedirect: enabled, browserRedirectHomeOnly (true),
-     storedLanguageRedirect (true), fallbackLanguage, storageKey). Multilingual sites only. */}}
+     storedLanguageRedirect (true), fallbackLanguage, storageKey). Multilingual sites only.
+     Only the default language's home page counts as home: a link to /es/ must not be redirected. */}}
 {{- $p := site.Params.languageRedirect | default dict }}
 {{- if and $p.enabled hugo.IsMultilingual }}
   {{- $tr := slice }}
@@ -10,7 +11,7 @@
     "homeOnly" (ne $p.browserRedirectHomeOnly false)
     "useStored" (ne $p.storedLanguageRedirect false)
     "current" .Language.Lang
-    "isHome" .IsHome
+    "isHome" (and .IsHome (eq .Language.Lang hugo.Sites.Default.Language.Lang))
     "translations" $tr }}
 <script>window.FolioGridLanguageRedirect = {{ $cfg | jsonify | safeJS }};</script>
   {{- with resources.Get "js/language-redirect.js" | minify | fingerprint (site.Params.fingerprintAlgorithm | default "sha512") }}

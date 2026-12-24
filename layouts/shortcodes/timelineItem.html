@@ -6,6 +6,6 @@
       {{- with .Get "badge" }}{{ partial "badge.html" . }}{{ end }}
     </div>
     {{- with .Get "subheader" }}<p class="mt-1 fg-meta">{{ . }}</p>{{ end }}
-    <div class="mt-4 text-body [&>*+*]:mt-3">{{ if in (slice true "true") (.Get "md") }}{{ .Inner | markdownify }}{{ else }}{{ .Inner }}{{ end }}</div>
+    <div class="mt-4 text-body [&>*+*]:mt-3">{{ if in (slice true "true") (.Get "md") }}{{ .Inner | .Page.RenderString }}{{ else }}{{ .Inner }}{{ end }}</div>
   </div>
 </li>
