@@ -1,6 +1,6 @@
 # FolioGrid example site. Run from this folder:  hugo server --themesDir ../..
 baseURL = "https://example.org/"
-languageCode = "en"
+locale = "en"
 title = "FolioGrid"
 theme = "hugo-theme-foliogrid"
 enableRobotsTXT = true

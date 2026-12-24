@@ -1,5 +1,5 @@
 {{- /* Link card to another page: link (path), showSummary, compactSummary */ -}}
-{{- $link := print site.LanguagePrefix (.Get "link") }}
+{{- $link := print site.LanguagePrefix (.Get "link") | strings.TrimPrefix "/" | relURL }}{{/* relURL adds a baseURL subpath such as /repo/ */}}
 {{- $target := .Page }}
 {{- if ne $link .Page.RelPermalink }}
   {{- $target = "" }}{{ range hugo.Sites }}{{ with where .Pages "RelPermalink" $link }}{{ $target = index . 0 }}{{ end }}{{ end }}
