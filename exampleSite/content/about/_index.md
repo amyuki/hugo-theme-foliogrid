@@ -17,7 +17,7 @@ This is the example site for **FolioGrid**, a minimalist, grid-based magazine th
 ## Installation
 
 {{< alert icon="circle-info" >}}
-You need **Git** and **Hugo** 0.146.0 or later (the extended edition isn't required), and a Hugo site to add the theme to.
+You need **Git** and **Hugo** 0.158.0 or later (the extended edition isn't required), and a Hugo site to add the theme to.
 {{< /alert >}}
 
 {{< tabs >}}

@@ -1,6 +1,6 @@
 # FolioGrid
 
-[![Minimum Hugo Version](https://img.shields.io/static/v1?label=min-HUGO-version&message=0.146.0&color=blue&logo=hugo)](https://github.com/gohugoio/hugo/releases/tag/v0.146.0)
+[![Minimum Hugo Version](https://img.shields.io/static/v1?label=min-HUGO-version&message=0.158.0&color=blue&logo=hugo)](https://github.com/gohugoio/hugo/releases/tag/v0.158.0)
 [![License: MIT](https://img.shields.io/github/license/amyuki/hugo-theme-foliogrid)](https://github.com/amyuki/hugo-theme-foliogrid/blob/main/LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/amyuki/hugo-theme-foliogrid)](https://github.com/amyuki/hugo-theme-foliogrid/releases/latest)
 [![Release](https://github.com/amyuki/hugo-theme-foliogrid/actions/workflows/release.yml/badge.svg)](https://github.com/amyuki/hugo-theme-foliogrid/actions/workflows/release.yml)
@@ -50,7 +50,7 @@ FolioGrid uses the **same configuration parameters and partial names as [Blowfis
 
 ## Installation
 
-> **Note:** Make sure **Git** and **Hugo** (extended not required, 0.146.0 or later) are installed, and that you have created a Hugo site.
+> **Note:** Make sure **Git** and **Hugo** (extended not required, 0.158.0 or later) are installed, and that you have created a Hugo site.
 
 ### Git submodule
 

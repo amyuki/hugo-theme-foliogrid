@@ -47,7 +47,9 @@
   {{- if and (lt (strings.RuneCount $list) 70) $siteDesc }}{{ $list = printf "%s · %s" $list $siteDesc }}{{ end }}
   {{- $siteDesc = $list }}{{ $generated = true }}
 {{- end }}
-{{- $src := dict "summary" .RawSummary "description" .Description "site" $siteDesc }}
+{{- /* .RawSummary is Hugo 0.169+, where reading .Params.summary is deprecated */}}
+{{- $fmSummary := "" }}{{ if ge hugo.Version "0.169.0" }}{{ $fmSummary = .RawSummary }}{{ else }}{{ $fmSummary = .Params.summary }}{{ end }}
+{{- $src := dict "summary" $fmSummary "description" .Description "site" $siteDesc }}
 {{- $desc := "" }}{{ $from := "" }}
 {{- range $k := site.Params.seo.metaDescriptionOrder | default (slice "summary" "description" "site") }}
   {{- if not $desc }}{{ with index $src (lower $k) }}{{ $desc = . }}{{ $from = lower $k }}{{ end }}{{ end }}

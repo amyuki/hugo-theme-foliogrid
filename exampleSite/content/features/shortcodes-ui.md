@@ -137,7 +137,7 @@ On article pages that have a Table of Contents, the sidebar automatically displa
 ## Timeline
 
 {{< timeline >}}
-  {{< timelineItem icon="star" header="Theme Architecture" badge="Step 1" subheader="Tailwind CSS 4 + Hugo 0.146+" md="true" >}}
+  {{< timelineItem icon="star" header="Theme Architecture" badge="Step 1" subheader="Tailwind CSS 4 + Hugo 0.158+" md="true" >}}
   Built around semantic CSS variables (`--c-bg`, `--c-head`, `--c-accent`) and a precompiled stylesheet.
   {{< /timelineItem >}}
   {{< timelineItem icon="code" header="Blowfish Compatibility" badge="Step 2" subheader="Familiar params & 48 shortcodes" md="true" >}}
@@ -160,7 +160,7 @@ On article pages that have a Table of Contents, the sidebar automatically displa
 
 ### Badges & Inline Icons
 
-Inline badges {{< badge >}}New{{< /badge >}} {{< badge >}}v1.0{{< /badge >}} {{< badge >}}Hugo 0.146+{{< /badge >}} and inline icons {{< icon "star" >}} {{< icon "heart" >}} {{< icon "mug-hot" >}} work right inside body copy.
+Inline badges {{< badge >}}New{{< /badge >}} {{< badge >}}v1.0{{< /badge >}} {{< badge >}}Hugo 0.158+{{< /badge >}} and inline icons {{< icon "star" >}} {{< icon "heart" >}} {{< icon "mug-hot" >}} work right inside body copy.
 
 ### Keyword List
 
